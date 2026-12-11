@@ -35,37 +35,186 @@
         .tab-inactive { background-color: transparent; color: #94a3b8; border-color: #334155; }
         .tab-inactive:hover { background-color: rgba(255, 255, 255, 0.05); color: white; }
     </style>
-</head>
-<body class="min-h-screen flex flex-col justify-between pt-20">
 
-    <!-- NAVBAR -->
-    <nav class="fixed top-0 w-full z-40 bg-slate-900/85 backdrop-blur-lg border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center flex-wrap gap-3">
-            <div class="font-black text-2xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 tracking-wider flex items-center gap-2 cursor-pointer" onclick="switchPage('home')">
+    <script>
+        // Đảm bảo chuyển trang và mở modal hoạt động ngay cả khi module Firebase đang tải
+        window.__pendingPage = null;
+        window.__pendingChatTab = null;
+
+        window.switchPage = function(page) {
+            const pages = ['home', 'chat', 'donate', 'contact'];
+            pages.forEach(p => {
+                const el = document.getElementById('page-' + p);
+                if (el) el.classList.add('hidden');
+
+                const btn = document.getElementById('nav-btn-' + p);
+                if (btn) {
+                    btn.className = "text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap";
+                }
+            });
+
+            const activePage = document.getElementById('page-' + page);
+            if (activePage) activePage.classList.remove('hidden');
+
+            const activeBtn = document.getElementById('nav-btn-' + page);
+            if (activeBtn) {
+                if (page === 'donate') {
+                    activeBtn.className = "text-xs sm:text-sm font-bold text-pink-400 hover:text-pink-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-500/10 border border-pink-500/20 whitespace-nowrap";
+                } else if (page === 'contact') {
+                    activeBtn.className = "text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 whitespace-nowrap";
+                } else {
+                    activeBtn.className = "text-xs sm:text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 whitespace-nowrap";
+                }
+            }
+
+            if (page === 'chat') {
+                if (typeof window.__loadChatMessages === 'function') {
+                    window.__loadChatMessages();
+                } else {
+                    window.__pendingPage = 'chat';
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openLoginModal = function() {
+            const modal = document.getElementById('login-modal');
+            const content = document.getElementById('login-modal-content');
+            const u = document.getElementById('login-username');
+            const p = document.getElementById('login-password');
+            if (u) u.value = '';
+            if (p) p.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    if (content) content.classList.remove('scale-95');
+                }, 10);
+            }
+        };
+
+        window.closeLoginModal = function() {
+            const modal = document.getElementById('login-modal');
+            const content = document.getElementById('login-modal-content');
+            if (modal) {
+                modal.classList.add('opacity-0');
+                if (content) content.classList.add('scale-95');
+                setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            }
+        };
+
+        window.openRegisterModal = function() {
+            const modal = document.getElementById('register-modal');
+            const content = document.getElementById('register-modal-content');
+            const u = document.getElementById('register-username');
+            const p = document.getElementById('register-password');
+            if (u) u.value = '';
+            if (p) p.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    if (content) content.classList.remove('scale-95');
+                }, 10);
+            }
+        };
+
+        window.closeRegisterModal = function() {
+            const modal = document.getElementById('register-modal');
+            const content = document.getElementById('register-modal-content');
+            if (modal) {
+                modal.classList.add('opacity-0');
+                if (content) content.classList.add('scale-95');
+                setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            }
+        };
+
+        window.switchChatTab = function(tab) {
+            window.__pendingChatTab = tab;
+            const btnGlobal = document.getElementById('tab-btn-global');
+            const btnPrivate = document.getElementById('tab-btn-private');
+            const btnSupport = document.getElementById('tab-btn-support');
+            const headerTitle = document.getElementById('chat-header-title');
+            const inputField = document.getElementById('chat-text');
+            const privateRecipientBox = document.getElementById('private-recipient-box');
+
+            [btnGlobal, btnPrivate, btnSupport].forEach(b => {
+                if (b) b.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs";
+            });
+            if (privateRecipientBox) privateRecipientBox.classList.add('hidden');
+
+            if (tab === 'global') {
+                if (btnGlobal) btnGlobal.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
+                if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-earth-americas text-emerald-400"></i> Phòng Chat Chung Toàn Server`;
+                if (inputField) inputField.placeholder = "Nhập tin nhắn giao lưu cộng đồng...";
+            } else if (tab === 'private') {
+                if (btnPrivate) btnPrivate.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
+                if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-user-secret text-purple-400"></i> Kênh Nhắn Tin Riêng Tư`;
+                if (inputField) inputField.placeholder = "Nhập nội dung tin nhắn riêng...";
+                if (privateRecipientBox) privateRecipientBox.classList.remove('hidden');
+            } else {
+                if (btnSupport) btnSupport.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
+                if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-headset text-indigo-400"></i> Kênh Hỗ Trợ Admin (Riêng Tư)`;
+                if (inputField) inputField.placeholder = "Gửi lỗi hoặc thắc mắc cho Admin...";
+            }
+
+            if (typeof window.__applyChatTab === 'function') {
+                window.__applyChatTab(tab);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const bindClick = (id, fn) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('click', fn);
+            };
+            bindClick('brand-logo-btn', () => window.switchPage('home'));
+            bindClick('nav-btn-home', () => window.switchPage('home'));
+            bindClick('nav-btn-chat', () => window.switchPage('chat'));
+            bindClick('nav-btn-donate', () => window.switchPage('donate'));
+            bindClick('nav-btn-contact', () => window.switchPage('contact'));
+
+            bindClick('open-login-btn', () => window.openLoginModal());
+            bindClick('open-register-btn', () => window.openRegisterModal());
+            bindClick('close-login-btn', () => window.closeLoginModal());
+            bindClick('close-register-btn', () => window.closeRegisterModal());
+
+            bindClick('tab-btn-global', () => window.switchChatTab('global'));
+            bindClick('tab-btn-private', () => window.switchChatTab('private'));
+            bindClick('tab-btn-support', () => window.switchChatTab('support'));
+        });
+    </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between pt-24 sm:pt-20">
+
+    <!-- NAVBAR KHOA HỌC, KHÔNG CHE NỘI DUNG -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap">
+            <button type="button" id="brand-logo-btn" class="font-black text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 tracking-wider flex items-center gap-2 cursor-pointer shrink-0">
                 <i class="fa-solid fa-cube text-emerald-400"></i> mcwdlk
-            </div>
+            </button>
             
-            <div class="flex items-center gap-2 md:gap-4 flex-wrap">
-                <button onclick="switchPage('home')" id="nav-btn-home" class="text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-0.5">
+                <button type="button" id="nav-btn-home" class="text-xs sm:text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 whitespace-nowrap">
                     <i class="fa-solid fa-house"></i> Trang Chủ
                 </button>
-                <button onclick="switchPage('chat')" id="nav-btn-chat" class="text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800">
+                <button type="button" id="nav-btn-chat" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap">
                     <i class="fa-solid fa-comments text-emerald-400"></i> Phòng Chat
                 </button>
-                <button onclick="switchPage('donate')" id="nav-btn-donate" class="text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800">
+                <button type="button" id="nav-btn-donate" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap">
                     <i class="fa-solid fa-mug-hot text-pink-500"></i> Donate Ủng Hộ
                 </button>
-                <button onclick="switchPage('contact')" id="nav-btn-contact" class="text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800">
+                <button type="button" id="nav-btn-contact" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap">
                     <i class="fa-solid fa-envelope text-amber-400"></i> Liên Hệ Admin
                 </button>
             </div>
 
-            <div id="nav-auth-section" class="flex items-center gap-3">
+            <div id="nav-auth-section" class="flex items-center gap-2 shrink-0">
                 <div id="auth-buttons-group" class="flex items-center gap-2">
-                    <button onclick="openLoginModal()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 px-3.5 rounded-xl text-xs transition border border-slate-700 cursor-pointer flex items-center gap-1.5">
+                    <button type="button" id="open-login-btn" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-1.5 px-3 rounded-xl text-xs transition border border-slate-700 cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-right-to-bracket text-emerald-400"></i> Đăng Nhập
                     </button>
-                    <button onclick="openRegisterModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-3.5 rounded-xl text-xs transition shadow-lg shadow-emerald-600/30 cursor-pointer flex items-center gap-1.5">
+                    <button type="button" id="open-register-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-1.5 px-3 rounded-xl text-xs transition shadow-lg shadow-emerald-600/30 cursor-pointer flex items-center gap-1.5 whitespace-nowrap">
                         <i class="fa-solid fa-user-plus"></i> Tạo Tài Khoản
                     </button>
                 </div>
@@ -76,7 +225,7 @@
                         <strong id="nav-username" class="text-white"></strong>
                     </span>
                     <div class="w-px h-3.5 bg-slate-700"></div>
-                    <button onclick="logoutUser()" class="text-slate-400 hover:text-red-400 text-xs font-bold transition cursor-pointer" title="Đăng xuất">
+                    <button type="button" onclick="logoutUser()" class="text-slate-400 hover:text-red-400 text-xs font-bold transition cursor-pointer" title="Đăng xuất">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất
                     </button>
                 </div>
@@ -85,11 +234,11 @@
     </nav>
 
     <!-- NỘI DUNG CÁC TRANG -->
-    <main class="max-w-7xl mx-auto px-4 py-8 space-y-16 flex-1 w-full">
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-16 flex-1 w-full">
         
         <!-- TRANG CHỦ -->
         <div id="page-home" class="space-y-16">
-            <header class="py-12 px-4 text-center">
+            <header class="py-10 px-4 text-center">
                 <div class="max-w-4xl mx-auto">
                     <div class="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest border border-emerald-500/20 mb-6">
                         <span class="relative flex h-2 w-2">
@@ -106,7 +255,7 @@
                     </p>
                     
                     <div class="flex flex-wrap justify-center gap-4">
-                        <button onclick="copyServerIP()" class="group flex items-center gap-3 bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 px-8 py-4 rounded-2xl transition overflow-hidden relative cursor-pointer">
+                        <button type="button" onclick="copyServerIP()" class="group flex items-center gap-3 bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 px-8 py-4 rounded-2xl transition overflow-hidden relative cursor-pointer">
                             <div class="absolute inset-0 bg-emerald-600/10 translate-y-full group-hover:translate-y-0 transition-transform"></div>
                             <i class="fa-solid fa-gamepad text-emerald-400 text-xl relative z-10"></i>
                             <div class="text-left relative z-10">
@@ -274,15 +423,15 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-4 h-[600px]">
                     <div class="bg-slate-900/60 border-b lg:border-b-0 lg:border-r border-slate-700 p-4 flex flex-col gap-2.5">
-                        <button onclick="switchChatTab('global')" id="tab-btn-global" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs shadow-md">
+                        <button type="button" id="tab-btn-global" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs shadow-md">
                             <i class="fa-solid fa-earth-americas text-sm"></i> Chat Cộng Đồng
                         </button>
 
-                        <button onclick="switchChatTab('private')" id="tab-btn-private" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs">
+                        <button type="button" id="tab-btn-private" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs">
                             <i class="fa-solid fa-user-secret text-sm"></i> Nhắn Tin Riêng
                         </button>
 
-                        <button onclick="switchChatTab('support')" id="tab-btn-support" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs">
+                        <button type="button" id="tab-btn-support" class="w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs">
                             <i class="fa-solid fa-headset text-sm"></i> Hỗ Trợ Admin <span id="admin-badge" class="hidden ml-auto bg-emerald-500 text-white text-[9px] px-2 py-0.5 rounded-full">Admin</span>
                         </button>
                         
@@ -344,7 +493,7 @@
                 <p class="text-slate-400 text-base mb-8 leading-relaxed">
                     Mọi đóng góp của bạn đều giúp server duy trì hoạt động ổn định, nâng cấp phần cứng và tổ chức nhiều event hấp dẫn hơn cho toàn thể cộng đồng.
                 </p>
-                <a href="https://zypage.com/erykmc0007" target="_blank" class="inline-flex items-center gap-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold px-10 py-4 rounded-2xl transition shadow-xl shadow-pink-600/20 text-lg cursor-pointer">
+                <a href="https://zypage.com/erykmc0007" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold px-10 py-4 rounded-2xl transition shadow-xl shadow-pink-600/20 text-lg cursor-pointer">
                     <i class="fa-solid fa-heart text-xl"></i> Tiến Hành Donate Ủng Hộ Ngay
                 </a>
             </section>
@@ -372,7 +521,7 @@
                             <div class="font-mono font-bold text-base sm:text-lg text-white select-all">khoieryk07a@gmail.com</div>
                         </div>
                     </div>
-                    <button onclick="copyAdminEmail()" id="copy-email-btn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-600 transition cursor-pointer flex items-center gap-1.5">
+                    <button type="button" onclick="copyAdminEmail()" id="copy-email-btn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-600 transition cursor-pointer flex items-center gap-1.5">
                         <i class="fa-regular fa-copy"></i> Sao chép Gmail
                     </button>
                 </div>
@@ -388,7 +537,7 @@
     <!-- MODAL ĐĂNG NHẬP -->
     <div id="login-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         <div class="glass-card max-w-md w-full p-8 rounded-3xl border border-slate-700 shadow-2xl text-center relative transform scale-95 transition-transform duration-300" id="login-modal-content">
-            <button onclick="closeLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl transition cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" id="close-login-btn" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl transition cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             
             <div class="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center text-blue-500 text-3xl mx-auto mb-4 border border-blue-500/20">
                 <i class="fa-solid fa-right-to-bracket"></i>
@@ -418,7 +567,7 @@
     <!-- MODAL TẠO TÀI KHOẢN -->
     <div id="register-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
         <div class="glass-card max-w-md w-full p-8 rounded-3xl border border-emerald-500/30 shadow-2xl text-center relative transform scale-95 transition-transform duration-300" id="register-modal-content">
-            <button onclick="closeRegisterModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl transition cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" id="close-register-btn" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl transition cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             
             <div class="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-400 text-3xl mx-auto mb-4 border border-emerald-500/20">
                 <i class="fa-solid fa-user-plus"></i>
@@ -492,16 +641,11 @@
         const db = getDatabase(app);
         const onlineRef = ref(db, 'server_online_users');
 
-        let currentChatTab = 'global';
+        let currentChatTab = window.__pendingChatTab || 'global';
         let currentListener = null;
 
         const ADMIN_USERS = ['admin', 'khoi', 'khoieryk', 'owner', 'eryk0007a'];
 
-        const loginModal = document.getElementById('login-modal');
-        const loginModalContent = document.getElementById('login-modal-content');
-        const registerModal = document.getElementById('register-modal');
-        const registerModalContent = document.getElementById('register-modal-content');
-        
         const authButtonsGroup = document.getElementById('auth-buttons-group');
         const userInfoNav = document.getElementById('user-info-nav');
         const navUsername = document.getElementById('nav-username');
@@ -510,25 +654,30 @@
         window.copyServerIP = function() {
             navigator.clipboard.writeText('mcwdlk.fun:25304');
             const badge = document.getElementById('copy-badge');
-            badge.textContent = 'Đã chép IP!';
-            badge.className = 'ml-2 text-xs font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-lg relative z-10';
-            setTimeout(() => {
-                badge.textContent = 'Sao chép';
-                badge.className = 'ml-2 text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 relative z-10';
-            }, 2000);
-        }
+            if (badge) {
+                badge.textContent = 'Đã chép IP!';
+                badge.className = 'ml-2 text-xs font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-lg relative z-10';
+                setTimeout(() => {
+                    badge.textContent = 'Sao chép';
+                    badge.className = 'ml-2 text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 relative z-10';
+                }, 2000);
+            }
+        };
 
         window.copyAdminEmail = function() {
             navigator.clipboard.writeText('khoieryk07a@gmail.com');
             const btn = document.getElementById('copy-email-btn');
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã sao chép';
-            setTimeout(() => {
-                btn.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chép Gmail';
-            }, 2000);
-        }
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã sao chép';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chép Gmail';
+                }, 2000);
+            }
+        };
 
         async function fetchServerStatus() {
             const countEl = document.getElementById('server-online-count');
+            if (!countEl) return;
             try {
                 const res = await fetch('https://api.mcsrvstat.us/3/mcwdlk.fun:25304');
                 const data = await res.json();
@@ -544,73 +693,14 @@
         fetchServerStatus();
         setInterval(fetchServerStatus, 30000);
 
-        window.switchPage = function(page) {
-            document.getElementById('page-home').classList.add('hidden');
-            document.getElementById('page-chat').classList.add('hidden');
-            document.getElementById('page-donate').classList.add('hidden');
-            document.getElementById('page-contact').classList.add('hidden');
-
-            const defaultNavClass = "text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800";
-            document.getElementById('nav-btn-home').className = defaultNavClass;
-            document.getElementById('nav-btn-chat').className = defaultNavClass;
-            document.getElementById('nav-btn-donate').className = defaultNavClass;
-            document.getElementById('nav-btn-contact').className = defaultNavClass;
-
-            if (page === 'home') {
-                document.getElementById('page-home').classList.remove('hidden');
-                document.getElementById('nav-btn-home').className = "text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20";
-            } else if (page === 'chat') {
-                document.getElementById('page-chat').classList.remove('hidden');
-                document.getElementById('nav-btn-chat').className = "text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20";
-                loadMessages();
-            } else if (page === 'donate') {
-                document.getElementById('page-donate').classList.remove('hidden');
-                document.getElementById('nav-btn-donate').className = "text-sm font-bold text-pink-400 hover:text-pink-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-500/10 border border-pink-500/20";
-            } else if (page === 'contact') {
-                document.getElementById('page-contact').classList.remove('hidden');
-                document.getElementById('nav-btn-contact').className = "text-sm font-bold text-amber-400 hover:text-amber-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20";
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        window.openLoginModal = function() {
-            document.getElementById('login-username').value = '';
-            document.getElementById('login-password').value = '';
-            loginModal.classList.remove('hidden');
-            setTimeout(() => {
-                loginModal.classList.remove('opacity-0');
-                loginModalContent.classList.remove('scale-95');
-            }, 10);
-        }
-        window.closeLoginModal = function() {
-            loginModal.classList.add('opacity-0');
-            loginModalContent.classList.add('scale-95');
-            setTimeout(() => { loginModal.classList.add('hidden'); }, 300);
-        }
-
-        window.openRegisterModal = function() {
-            document.getElementById('register-username').value = '';
-            document.getElementById('register-password').value = '';
-            registerModal.classList.remove('hidden');
-            setTimeout(() => {
-                registerModal.classList.remove('opacity-0');
-                registerModalContent.classList.remove('scale-95');
-            }, 10);
-        }
-        window.closeRegisterModal = function() {
-            registerModal.classList.add('opacity-0');
-            registerModalContent.classList.add('scale-95');
-            setTimeout(() => { registerModal.classList.add('hidden'); }, 300);
-        }
-
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 const displayName = user.email.split('@')[0];
                 authButtonsGroup.classList.add('hidden');
                 userInfoNav.classList.remove('hidden');
                 navUsername.textContent = displayName;
-                closeLoginModal();
-                closeRegisterModal();
+                window.closeLoginModal();
+                window.closeRegisterModal();
 
                 if (ADMIN_USERS.includes(displayName.toLowerCase())) {
                     document.getElementById('admin-badge').classList.remove('hidden');
@@ -680,14 +770,14 @@
 
         window.logoutUser = function() {
             const user = auth.currentUser;
-            if(user) {
+            if (user) {
                 const uname = user.email.split('@')[0];
                 remove(ref(db, `server_online_users/${uname}`));
             }
             signOut(auth).then(() => {
                 window.location.reload();
             });
-        }
+        };
 
         onValue(onlineRef, (snapshot) => {
             const listEl = document.getElementById('online-users-list');
@@ -705,43 +795,19 @@
                     <span class="text-[10px] text-emerald-400 font-bold hover:underline">Nhắn riêng</span>
                 `;
                 div.onclick = () => {
-                    switchChatTab('private');
+                    window.switchChatTab('private');
                     document.getElementById('recipient-username').value = uname;
                 };
                 listEl.appendChild(div);
             });
         });
 
-        window.switchChatTab = function(tab) {
+        window.__applyChatTab = function(tab) {
             currentChatTab = tab;
-            const btnGlobal = document.getElementById('tab-btn-global');
-            const btnPrivate = document.getElementById('tab-btn-private');
-            const btnSupport = document.getElementById('tab-btn-support');
-            const headerTitle = document.getElementById('chat-header-title');
-            const inputField = document.getElementById('chat-text');
-            const privateRecipientBox = document.getElementById('private-recipient-box');
-
-            [btnGlobal, btnPrivate, btnSupport].forEach(b => {
-                b.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-inactive transition-all flex items-center gap-2.5 font-semibold cursor-pointer text-xs";
-            });
-            privateRecipientBox.classList.add('hidden');
-
-            if (tab === 'global') {
-                btnGlobal.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
-                headerTitle.innerHTML = `<i class="fa-solid fa-earth-americas text-emerald-400"></i> Phòng Chat Chung Toàn Server`;
-                inputField.placeholder = "Nhập tin nhắn giao lưu cộng đồng...";
-            } else if (tab === 'private') {
-                btnPrivate.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
-                headerTitle.innerHTML = `<i class="fa-solid fa-user-secret text-purple-400"></i> Kênh Nhắn Tin Riêng Tư`;
-                inputField.placeholder = "Nhập nội dung tin nhắn riêng...";
-                privateRecipientBox.classList.remove('hidden');
-            } else {
-                btnSupport.className = "w-full text-left px-3.5 py-2.5 rounded-xl border tab-active transition-all flex items-center gap-2.5 font-semibold shadow-md text-xs";
-                headerTitle.innerHTML = `<i class="fa-solid fa-headset text-indigo-400"></i> Kênh Hỗ Trợ Admin (Riêng Tư)`;
-                inputField.placeholder = "Gửi lỗi hoặc thắc mắc cho Admin...";
-            }
             loadMessages();
-        }
+        };
+
+        window.__loadChatMessages = loadMessages;
 
         function loadMessages() {
             if (currentListener) {
@@ -816,6 +882,11 @@
             currentListener = { refPath, fn };
         }
 
+        if (window.__pendingPage === 'chat') {
+            window.__pendingPage = null;
+            loadMessages();
+        }
+
         const BAD_WORDS = ['lon', 'cac'];
 
         function containsBadWord(text) {
@@ -831,7 +902,7 @@
             e.preventDefault();
             const user = auth.currentUser;
             if (!user) {
-                openLoginModal();
+                window.openLoginModal();
                 return;
             }
 
@@ -848,7 +919,7 @@
 
             const textInput = document.getElementById('chat-text');
             const text = textInput.value.trim();
-            if(!text) return;
+            if (!text) return;
 
             if (containsBadWord(text)) {
                 alert("⚠️ Tin nhắn chứa từ ngữ bị chặn ('lon' hoặc 'cac')! Hệ thống từ chối gửi.");
