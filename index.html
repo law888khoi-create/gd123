@@ -1,362 +1,425 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mcwdlk - Máy Chủ Sinh Tồn SMP</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
-        body {
-            background-color: #020617;
-            color: #f8fafc;
-            font-family: 'Inter', sans-serif;
-            background-image: radial-gradient(circle at 50% 0%, #064e3b 0%, #020617 70%);
-            background-attachment: fixed;
-        }
-        .glow-text { text-shadow: 0 0 24px rgba(16, 185, 129, 0.65); }
-        .glass-card {
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
-        }
-        .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(16, 185, 129, 0.45);
-            box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.3);
-        }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
-        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.6); border-radius: 3px; }
-    </style>
-
-    <script>
-        window.switchPage = function(page) {
-            const pages = ['home', 'donate', 'contact'];
-            pages.forEach(p => {
-                const el = document.getElementById('page-' + p);
-                if (el) el.classList.add('hidden');
-
-                const btn = document.getElementById('nav-btn-' + p);
-                if (btn) {
-                    btn.className = "text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap";
-                }
-            });
-
-            const activePage = document.getElementById('page-' + page);
-            if (activePage) activePage.classList.remove('hidden');
-
-            const activeBtn = document.getElementById('nav-btn-' + page);
-            if (activeBtn) {
-                if (page === 'donate') {
-                    activeBtn.className = "text-xs sm:text-sm font-bold text-pink-400 hover:text-pink-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-500/10 border border-pink-500/20 whitespace-nowrap";
-                } else if (page === 'contact') {
-                    activeBtn.className = "text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 whitespace-nowrap";
-                } else {
-                    activeBtn.className = "text-xs sm:text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 whitespace-nowrap";
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Tay Công Thức Toán – Lý – Hóa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
             }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.copyServerIP = function() {
-            navigator.clipboard.writeText('mcwdlk.fun:25304');
-            const badge = document.getElementById('copy-badge');
-            if (badge) {
-                badge.textContent = 'Đã chép IP!';
-                badge.className = 'ml-2 text-xs font-bold bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-lg relative z-10';
-                setTimeout(() => {
-                    badge.textContent = 'Sao chép';
-                    badge.className = 'ml-2 text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 relative z-10';
-                }, 2000);
-            }
-        };
-
-        window.copyAdminEmail = function() {
-            navigator.clipboard.writeText('eryk07spmcwdlk@gmail.com');
-            const btn = document.getElementById('copy-email-btn');
-            if (btn) {
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã sao chép';
-                setTimeout(() => {
-                    btn.innerHTML = '<i class="fa-regular fa-copy"></i> Sao chép Gmail';
-                }, 2000);
-            }
-        };
-
-        async function fetchServerStatus() {
-            const countEl = document.getElementById('server-online-count');
-            if (!countEl) return;
-            try {
-                const res = await fetch('https://api.mcsrvstat.us/3/mcwdlk.fun:25304');
-                const data = await res.json();
-                if (data && data.online && data.players && typeof data.players.online === 'number') {
-                    countEl.textContent = `${data.players.online}`;
-                } else {
-                    countEl.textContent = '0';
-                }
-            } catch (e) {
-                countEl.textContent = '0';
-            }
+          }
         }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const bindClick = (id, fn) => {
-                const el = document.getElementById(id);
-                if (el) el.addEventListener('click', fn);
-            };
-            bindClick('brand-logo-btn', () => window.switchPage('home'));
-            bindClick('nav-btn-home', () => window.switchPage('home'));
-            bindClick('nav-btn-donate', () => window.switchPage('donate'));
-            bindClick('nav-btn-contact', () => window.switchPage('contact'));
-
-            fetchServerStatus();
-            setInterval(fetchServerStatus, 30000);
-        });
-    </script>
+      }
+    };
+  </script>
+  <!-- MathJax for rendering LaTeX formulas -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .formula-box { overflow-x: auto; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pt-20">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-    <!-- NAVBAR -->
-    <nav class="fixed top-0 left-0 right-0 z-40 bg-slate-900/90 backdrop-blur-lg border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-            <button type="button" id="brand-logo-btn" class="font-black text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 tracking-wider flex items-center gap-2 cursor-pointer shrink-0">
-                <i class="fa-solid fa-cube text-emerald-400"></i> mcwdlk
-            </button>
-            
-            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-0.5">
-                <button type="button" id="nav-btn-home" class="text-xs sm:text-sm font-bold text-emerald-400 hover:text-emerald-300 transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 whitespace-nowrap">
-                    <i class="fa-solid fa-house"></i> Trang Chủ
-                </button>
-                <button type="button" id="nav-btn-donate" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap">
-                    <i class="fa-solid fa-mug-hot text-pink-500"></i> Donate Ủng Hộ
-                </button>
-                <button type="button" id="nav-btn-contact" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-800 whitespace-nowrap">
-                    <i class="fa-solid fa-envelope text-amber-400"></i> Liên Hệ Admin
-                </button>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur border-b border-slate-200 dark:border-slate-700">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          ∑
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Sổ Tay Công Thức</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Toán • Vật Lý • Hóa Học (Tự thêm & lưu trữ)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="exportBtn" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          Xuất JSON
+        </button>
+        <label class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+          Nhập JSON
+          <input id="importInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="themeToggle" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Đổi giao diện Sáng/Tối">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Form thêm / sửa công thức -->
+    <section class="lg:col-span-4">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sticky top-20">
+        <h2 id="formTitle" class="font-bold text-base mb-4">➕ Thêm công thức mới</h2>
+
+        <form id="formulaForm" class="space-y-4">
+          <input type="hidden" id="editId" />
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Môn học</label>
+              <select id="subject" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Toán">Toán Học</option>
+                <option value="Lý">Vật Lý</option>
+                <option value="Hóa">Hóa Học</option>
+              </select>
             </div>
-        </div>
-    </nav>
+            <div>
+              <label class="block text-xs font-medium mb-1">Tag / Chủ đề</label>
+              <input id="tag" type="text" placeholder="VD: Đạo hàm, Ester..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </div>
 
-    <!-- NỘI DUNG CÁC TRANG -->
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-16 flex-1 w-full">
-        
-        <!-- TRANG CHỦ -->
-        <div id="page-home" class="space-y-16">
-            <header class="py-10 px-4 text-center">
-                <div class="max-w-4xl mx-auto">
-                    <div class="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest border border-emerald-500/20 mb-6">
-                        <span class="relative flex h-2 w-2">
-                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                        </span>
-                        SURVIVAL SMP - MÁY CHỦ TRỰC TUYẾN (<span id="server-online-count" class="text-white font-bold">0</span> ONLINE)
-                    </div>
-                    <h1 class="text-6xl md:text-8xl font-black mb-6 tracking-tight glow-text text-white">
-                        mcwdlk
-                    </h1>
-                    <p class="text-slate-400 text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed">
-                        Trải nghiệm sinh tồn SMP chuẩn mực, cày cuốc kinh tế cân bằng, xây dựng căn cứ, săn bộ sưu tầm và chung tay chinh phục sự kiện toàn server.
-                    </p>
-                    
-                    <div class="flex flex-wrap justify-center gap-4">
-                        <button type="button" onclick="copyServerIP()" class="group flex items-center gap-3 bg-slate-800 border-2 border-slate-700 hover:border-emerald-500 px-8 py-4 rounded-2xl transition overflow-hidden relative cursor-pointer">
-                            <div class="absolute inset-0 bg-emerald-600/10 translate-y-full group-hover:translate-y-0 transition-transform"></div>
-                            <i class="fa-solid fa-gamepad text-emerald-400 text-xl relative z-10"></i>
-                            <div class="text-left relative z-10">
-                                <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">IP Máy Chủ (Java & Bedrock)</div>
-                                <div class="font-mono font-bold text-xl text-white leading-none" id="ip-display-text">mcwdlk.fun:25304</div>
-                            </div>
-                            <span id="copy-badge" class="ml-2 text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-500/30 relative z-10">Sao chép</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
+          <div>
+            <label class="block text-xs font-medium mb-1">Tên công thức *</label>
+            <input id="title" type="text" required placeholder="VD: Chu kì con lắc đơn" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
 
-            <section>
-                <div class="text-center mb-12">
-                    <h2 class="text-4xl font-black mb-3">Tính Năng <span class="text-emerald-400">Sinh Tồn SMP</span></h2>
-                    <p class="text-slate-400">Toàn bộ hệ thống tiện ích được tích hợp gọn gàng trong <span class="text-emerald-400 font-mono font-bold">/menu</span> tại máy chủ</p>
-                </div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center text-amber-400 text-2xl mb-4 border border-amber-500/20">
-                                <i class="fa-solid fa-book-open"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Menu Tổng & Luật Chơi</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Xem quy định sinh tồn, luật cấm, danh sách lệnh và truy cập nhanh mọi tính năng qua giao diện trực quan.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">/menu • /huongdan</span>
-                        </div>
-                    </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Công thức (hỗ trợ LaTeX) *</label>
+            <!-- Thanh ký hiệu nhanh -->
+            <div class="flex flex-wrap gap-1 mb-1.5" id="quickSymbols">
+              <button type="button" data-sym="\frac{a}{b}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">a/b</button>
+              <button type="button" data-sym="\sqrt{x}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">√x</button>
+              <button type="button" data-sym="x^{n}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">xⁿ</button>
+              <button type="button" data-sym="\int_{a}^{b}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">∫</button>
+              <button type="button" data-sym="\pi" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">π</button>
+              <button type="button" data-sym="\omega" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">ω</button>
+              <button type="button" data-sym="\Delta" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">Δ</button>
+              <button type="button" data-sym="\xrightarrow{t^\circ}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">→t°</button>
+              <button type="button" data-sym="\text{...}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">Chữ</button>
+            </div>
+            <textarea id="formula" rows="2" required placeholder="VD: T = 2\pi \sqrt{\frac{l}{g}}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            <!-- Xem trước -->
+            <div class="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-dashed border-slate-300 dark:border-slate-600 min-h-[44px] flex items-center justify-center text-sm">
+              <div id="previewBox" class="text-center">Xem trước công thức...</div>
+            </div>
+          </div>
 
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-2xl mb-4 border border-emerald-500/20">
-                                <i class="fa-solid fa-store"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Cửa Hàng & Thu Mua</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Mua khối xây dựng, nông sản, thức ăn, lồng spawn cày cuốc và bán nhanh tài nguyên farm để kiếm Money.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">/shop • /sell</span>
-                        </div>
-                    </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Ghi chú / Giải thích</label>
+            <textarea id="note" rows="3" placeholder="VD: l là chiều dài dây (m), g là gia tốc trọng trường..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          </div>
 
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-yellow-500/10 rounded-xl flex items-center justify-center text-yellow-400 text-2xl mb-4 border border-yellow-500/20">
-                                <i class="fa-solid fa-shield-halved"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Bảo Vệ Đất & Mở Rộng</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Khóa vùng lãnh thổ chống phá hoại, chia sẻ quyền xây dựng cho bạn bè và mua thêm diện tích đất bằng Money.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded">/muaclaim</span>
-                        </div>
-                    </div>
+          <div class="flex gap-2">
+            <button type="submit" id="submitBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg text-sm transition shadow-sm">
+              Lưu công thức
+            </button>
+            <button type="button" id="cancelEditBtn" class="hidden px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              Hủy
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
 
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-400 text-2xl mb-4 border border-purple-500/20">
-                                <i class="fa-solid fa-box-archive"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Kho Đồ Di Động (PV)</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Mở kho chứa đồ mọi lúc mọi nơi khi đi mine hoặc thám hiểm, hỗ trợ mở rộng thêm tối đa 3 kho PV lớn.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded">/pv • /muapv</span>
-                        </div>
-                    </div>
-
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center text-sky-400 text-2xl mb-4 border border-sky-500/20">
-                                <i class="fa-solid fa-calendar-check"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Điểm Danh 30 Ngày</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Đăng nhập điểm danh mỗi 24 giờ để nhận Money, khoáng sản quý và mở khóa các mốc quà tích lũy 30 ngày.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">/diemdanh</span>
-                        </div>
-                    </div>
-
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center text-orange-400 text-2xl mb-4 border border-orange-500/20">
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Nhiệm Vụ Hằng Ngày</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Hoàn thành thử thách đào khoáng sản, chặt gỗ, làm nông trại và săn quái nhận thưởng Money, làm mới mỗi 24h.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">/nhiemvu</span>
-                        </div>
-                    </div>
-
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-teal-500/10 rounded-xl flex items-center justify-center text-teal-400 text-2xl mb-4 border border-teal-500/20">
-                                <i class="fa-solid fa-trophy"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Bộ Sưu Tập Server</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Thu thập đủ các bộ vật phẩm hiếm, khoáng sản, nông sản và chiến lợi phẩm để mở khóa danh hiệu cùng phần thưởng lớn.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded">/suutam</span>
-                        </div>
-                    </div>
-
-                    <div class="glass-card feature-card p-6 rounded-2xl transition-all duration-300 flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 bg-cyan-500/10 rounded-xl flex items-center justify-center text-cyan-400 text-2xl mb-4 border border-cyan-500/20">
-                                <i class="fa-solid fa-snowflake"></i>
-                            </div>
-                            <h3 class="font-bold text-lg mb-2 text-white">Sự Kiện Toàn Server</h3>
-                            <p class="text-slate-400 text-sm leading-relaxed">Cả máy chủ cùng chung tay chinh phục mục tiêu 1,000,000 block băng trên thanh BossBar để nhận thưởng +50,000 Money toàn server.</p>
-                        </div>
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Lệnh mở nhanh</span>
-                            <span class="font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">/sukienmuadong</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    <!-- Danh sách công thức -->
+    <section class="lg:col-span-8 space-y-4">
+      <!-- Thanh tìm kiếm & lọc -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" id="filterTabs">
+          <button data-filter="All" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">Tất cả</button>
+          <button data-filter="Toán" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Toán</button>
+          <button data-filter="Lý" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Lý</button>
+          <button data-filter="Hóa" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Hóa</button>
+          <button data-filter="Pinned" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">📌 Đã ghim</button>
         </div>
 
-        <!-- TRANG DONATE -->
-        <div id="page-donate" class="hidden py-12">
-            <section class="max-w-2xl mx-auto glass-card p-10 rounded-3xl border border-pink-500/30 text-center shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 text-pink-500/10 text-9xl pointer-events-none">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <div class="w-20 h-20 bg-pink-500/10 rounded-2xl flex items-center justify-center text-pink-500 text-4xl mx-auto mb-6 border border-pink-500/20">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <h2 class="text-4xl font-black mb-4 text-white">Ủng Hộ Máy Chủ (Donate)</h2>
-                <p class="text-slate-400 text-base mb-8 leading-relaxed">
-                    Mọi đóng góp của bạn đều giúp server duy trì hoạt động ổn định, nâng cấp phần cứng và tổ chức nhiều event hấp dẫn hơn cho toàn thể cộng đồng. Server không khuyến khích donate — nếu bạn có lòng muốn đóng góp, hãy suy nghĩ kỹ trước khi donate.
-                </p>
-                <a href="https://zypage.com/erykmc0007" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold px-10 py-4 rounded-2xl transition shadow-xl shadow-pink-600/20 text-lg cursor-pointer">
-                    <i class="fa-solid fa-heart text-xl"></i> Tiến Hành Donate Ủng Hộ Ngay
-                </a>
-            </section>
-        </div>
+        <input id="searchInput" type="text" placeholder="🔍 Tìm tên, tag, ghi chú..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+      </div>
 
-        <!-- TRANG LIÊN HỆ ADMIN -->
-        <div id="page-contact" class="hidden py-12">
-            <section class="max-w-2xl mx-auto glass-card p-10 rounded-3xl border border-amber-500/30 text-center shadow-2xl relative overflow-hidden">
-                <div class="absolute -right-10 -bottom-10 text-amber-500/10 text-9xl pointer-events-none">
-                    <i class="fa-solid fa-envelope-open-text"></i>
-                </div>
-                <div class="w-20 h-20 bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-400 text-4xl mx-auto mb-6 border border-amber-500/20">
-                    <i class="fa-solid fa-envelope"></i>
-                </div>
-                <h2 class="text-4xl font-black mb-4 text-white">Liên Hệ Admin</h2>
-                <p class="text-slate-400 text-base mb-6 leading-relaxed">
-                    Nếu có lỗi server, mất đồ, khiếu nại hoặc thắc mắc gì trong quá trình chơi, hãy gửi Gmail trực tiếp cho Admin để được hỗ trợ nhanh nhất.
-                </p>
+      <!-- Thống kê nhỏ -->
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+        <span id="countText">Đang hiển thị 0 công thức</span>
+        <span>Dữ liệu được lưu tự động trên trình duyệt</span>
+      </div>
 
-                <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mb-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 text-left">
-                        <i class="fa-solid fa-at text-amber-400 text-xl"></i>
-                        <div>
-                            <div class="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Gmail Quản Trị Viên</div>
-                            <div class="font-mono font-bold text-base sm:text-lg text-white select-all">eryk07spmcwdlk@gmail.com</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="copyAdminEmail()" id="copy-email-btn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-600 transition cursor-pointer flex items-center gap-1.5">
-                        <i class="fa-regular fa-copy"></i> Sao chép Gmail
-                    </button>
-                </div>
+      <!-- Lưới thẻ công thức -->
+      <div id="formulaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
 
-                <a href="mailto:eryk07spmcwdlk@gmail.com?subject=H%E1%BB%97%20tr%E1%BB%A3%20Server%20mcwdlk" class="inline-flex items-center gap-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold px-8 py-4 rounded-2xl transition shadow-xl shadow-amber-600/20 text-base cursor-pointer">
-                    <i class="fa-solid fa-paper-plane text-lg"></i> Gửi Email Cho Admin Ngay
-                </a>
-            </section>
-        </div>
+  </main>
 
-    </main>
+  <script>
+    const STORAGE_KEY = 'sotay_congthuc_v1';
+    let formulas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentFilter = 'All';
 
-    <!-- FOOTER -->
-    <footer class="text-center py-6 border-t border-slate-800 text-slate-500 text-xs bg-slate-950 space-y-1">
-        <p>© 2026 <strong class="text-white">mcwdlk</strong> Survival SMP. Thiết kế & Phát triển độc quyền.</p>
-        <p>Liên hệ hỗ trợ / báo lỗi: <a href="mailto:eryk07spmcwdlk@gmail.com" class="text-amber-400 hover:underline font-semibold">eryk07spmcwdlk@gmail.com</a></p>
-    </footer>
+    const form = document.getElementById('formulaForm');
+    const editIdInput = document.getElementById('editId');
+    const subjectInput = document.getElementById('subject');
+    const tagInput = document.getElementById('tag');
+    const titleInput = document.getElementById('title');
+    const formulaInput = document.getElementById('formula');
+    const noteInput = document.getElementById('note');
+    const previewBox = document.getElementById('previewBox');
+    const formulaList = document.getElementById('formulaList');
+    const searchInput = document.getElementById('searchInput');
+    const countText = document.getElementById('countText');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
 
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      themeIcon.textContent = '☀️';
+    }
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+    });
+
+    // Save to localStorage
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(formulas));
+    }
+
+    // Live Preview
+    function updatePreview() {
+      const val = formulaInput.value.trim();
+      if (!val) {
+        previewBox.innerHTML = '<span class="text-slate-400">Xem trước công thức...</span>';
+        return;
+      }
+      previewBox.innerHTML = `$$${val}$$`;
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([previewBox]).catch(() => {});
+      }
+    }
+    formulaInput.addEventListener('input', updatePreview);
+
+    // Quick symbols insert
+    document.getElementById('quickSymbols').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sym]');
+      if (!btn) return;
+      const sym = btn.dataset.sym;
+      const start = formulaInput.selectionStart;
+      const end = formulaInput.selectionEnd;
+      const text = formulaInput.value;
+      formulaInput.value = text.slice(0, start) + sym + text.slice(end);
+      formulaInput.focus();
+      formulaInput.selectionStart = formulaInput.selectionEnd = start + sym.length;
+      updatePreview();
+    });
+
+    // Badge color by subject
+    function getSubjectStyle(sub) {
+      if (sub === 'Toán') return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
+      if (sub === 'Lý') return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+      return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+    }
+
+    // Render list
+    function render() {
+      const query = searchInput.value.toLowerCase().trim();
+      let filtered = formulas.filter(item => {
+        if (currentFilter === 'Pinned' && !item.pinned) return false;
+        if (currentFilter !== 'All' && currentFilter !== 'Pinned' && item.subject !== currentFilter) return false;
+        if (!query) return true;
+        return (
+          item.title.toLowerCase().includes(query) ||
+          (item.tag && item.tag.toLowerCase().includes(query)) ||
+          (item.note && item.note.toLowerCase().includes(query)) ||
+          item.formula.toLowerCase().includes(query)
+        );
+      });
+
+      // Ghim lên đầu
+      filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      countText.textContent = `Đang hiển thị ${filtered.length} / ${formulas.length} công thức`;
+
+      if (filtered.length === 0) {
+        formulaList.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500 dark:text-slate-400">
+            <p class="text-base font-medium mb-1">Chưa có công thức nào</p>
+            <p class="text-xs">Hãy tự thêm công thức ở khung bên trái hoặc nhập file JSON.</p>
+          </div>
+        `;
+        return;
+      }
+
+      formulaList.innerHTML = filtered.map(item => `
+        <article class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border ${item.pinned ? 'border-indigo-400 dark:border-indigo-500' : 'border-slate-200 dark:border-slate-700'} p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${getSubjectStyle(item.subject)}">${item.subject}</span>
+                ${item.tag ? `<span class="px-2 py-0.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">#${item.tag}</span>` : ''}
+              </div>
+              <button onclick="togglePin('${item.id}')" class="text-sm opacity-75 hover:opacity-100 transition" title="${item.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}">
+                ${item.pinned ? '📌' : '📍'}
+              </button>
+            </div>
+
+            <h3 class="font-bold text-base mb-2">${escapeHtml(item.title)}</h3>
+
+            <div class="formula-box p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-center my-2">
+              $$${item.formula}$$
+            </div>
+
+            ${item.note ? `<p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line mt-2">${escapeHtml(item.note)}</p>` : ''}
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+            <button onclick="editFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">Sửa</button>
+            <button onclick="deleteFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300 hover:bg-rose-100 transition">Xóa</button>
+          </div>
+        </article>
+      `).join('');
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([formulaList]).catch(() => {});
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
+    }
+
+    // Add / Update submit
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = editIdInput.value;
+      const data = {
+        subject: subjectInput.value,
+        tag: tagInput.value.trim(),
+        title: titleInput.value.trim(),
+        formula: formulaInput.value.trim(),
+        note: noteInput.value.trim()
+      };
+
+      if (id) {
+        const idx = formulas.findIndex(f => f.id === id);
+        if (idx !== -1) formulas[idx] = { ...formulas[idx], ...data };
+      } else {
+        formulas.unshift({ id: Date.now().toString(), pinned: false, ...data });
+      }
+
+      saveData();
+      resetForm();
+      render();
+    });
+
+    function resetForm() {
+      form.reset();
+      editIdInput.value = '';
+      formTitle.textContent = '➕ Thêm công thức mới';
+      submitBtn.textContent = 'Lưu công thức';
+      cancelEditBtn.classList.add('hidden');
+      updatePreview();
+    }
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    window.editFormula = (id) => {
+      const item = formulas.find(f => f.id === id);
+      if (!item) return;
+      editIdInput.value = item.id;
+      subjectInput.value = item.subject;
+      tagInput.value = item.tag || '';
+      titleInput.value = item.title;
+      formulaInput.value = item.formula;
+      noteInput.value = item.note || '';
+      formTitle.textContent = '✏️ Chỉnh sửa công thức';
+      submitBtn.textContent = 'Cập nhật';
+      cancelEditBtn.classList.remove('hidden');
+      updatePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteFormula = (id) => {
+      if (!confirm('Bạn có chắc muốn xóa công thức này không?')) return;
+      formulas = formulas.filter(f => f.id !== id);
+      saveData();
+      render();
+    };
+
+    window.togglePin = (id) => {
+      const item = formulas.find(f => f.id === id);
+      if (item) {
+        item.pinned = !item.pinned;
+        saveData();
+        render();
+      }
+    };
+
+    // Filters
+    document.getElementById('filterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600';
+      });
+      btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
+      render();
+    });
+
+    searchInput.addEventListener('input', render);
+
+    // Export JSON
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(formulas, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'so-tay-cong-thuc.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Import JSON
+    document.getElementById('importInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (Array.isArray(imported)) {
+            formulas = imported;
+            saveData();
+            render();
+            alert('Đã nhập dữ liệu thành công!');
+          }
+        } catch {
+          alert('File JSON không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Initial render
+    render();
+  </script>
 </body>
 </html>
