@@ -1,493 +1,893 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Học Tập CNTT | Thời Khóa Biểu, Công Thức & Ghi Chú</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+>
+
   <script>
-    tailwind.config = { darkMode: 'class' };
-  </script>
-  <!-- MathJax hiển thị công thức Toán -->
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
-      svg: { fontCache: 'global' }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+              400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+              800: '#3730a3', 900: '#312e81',
+            }
+          }
+        }
+      }
     };
   </script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
   <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-                        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
-      background-attachment: fixed;
-    }
-    .formula-box { overflow-x: auto; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    /* Hiệu ứng chuyển tab mượt mà */
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.25s ease-out; }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 9999px; }
+
+    /* Tối ưu hiển thị khi bật Fullscreen cho Infographic */
+    #infographic-board:fullscreen {
+      overflow-y: auto;
+      padding: 1.5rem;
+      background-color: #f8fafc;
+    }
+    .dark #infographic-board:fullscreen {
+      background-color: #020617;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center font-bold text-lg shadow-md">
-          </>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-brand-500/25">
+          <i class="fa-solid fa-book-open-reader text-lg"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-lg leading-tight">IT Study Hub</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-700/50">
-              Học tập cá nhân
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white leading-tight">Study Planner</h1>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <i class="fa-solid fa-lock text-[9px] mr-1"></i>Read-only
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">TKB • Lịch deadline • Môn học CNTT • Công thức & Ghi chú</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Course Project: Solving a Real-World Problem with Computing • Nhập môn CNTT</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="exportBtn" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-          ⬇ Sao lưu
-        </button>
-        <label class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
-          ⬆ Khôi phục
-          <input id="importInput" type="file" accept=".json" class="hidden" />
-        </label>
-        <button id="themeToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Đổi Sáng/Tối">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
+      <!-- Nút chuyển Dark/Light Mode -->
+      <button onclick="toggleDarkMode()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-2 transition" title="Chuyển chế độ Sáng/Tối">
+        <i class="fa-solid fa-moon dark:hidden"></i>
+        <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+        <span id="theme-text">Chế độ tối</span>
+      </button>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
-      <button data-tab="tkb" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap">📅 Thời khóa biểu</button>
-      <button data-tab="schedule" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap">⏰ Lịch & Deadline</button>
-      <button data-tab="subjects" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap">📚 Môn học & Ghi chú</button>
-      <button data-tab="formulas" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap">∑ Công thức & Code</button>
-    </div>
+    <!-- Thanh điều hướng 4 Tab -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1.5 overflow-x-auto pb-2.5">
+      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        <i class="fa-solid fa-table-list mr-1.5"></i>1. Tổng quan & Dữ liệu mẫu
+      </button>
+      <button data-tab="ipo" onclick="switchTab('ipo')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i class="fa-solid fa-diagram-project mr-1.5"></i>2. Phân tích IPO & Thuật toán
+      </button>
+      <button data-tab="ai-test" onclick="switchTab('ai-test')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i class="fa-solid fa-robot mr-1.5"></i>3. Nhật ký AI & Kiểm thử
+      </button>
+      <button data-tab="infographic" onclick="switchTab('infographic')" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i class="fa-solid fa-chalkboard-user mr-1.5"></i>4. Infographic Bảo vệ
+      </button>
+    </nav>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- ==================== TAB 1: THỜI KHÓA BIỂU ==================== -->
-    <section id="tab-tkb" class="tab-panel active space-y-5">
-      <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-        <h2 class="font-bold text-base mb-3">➕ Thêm buổi học vào TKB</h2>
-        <form id="tkbForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <select id="tkbDay" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none">
-            <option value="2">Thứ 2</option>
-            <option value="3">Thứ 3</option>
-            <option value="4">Thứ 4</option>
-            <option value="5">Thứ 5</option>
-            <option value="6">Thứ 6</option>
-            <option value="7">Thứ 7</option>
-            <option value="CN">Chủ nhật</option>
-          </select>
-          <input id="tkbTime" type="text" required placeholder="Ca / Giờ (VD: 07:30 - 09:30)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <input id="tkbSubject" type="text" required placeholder="Tên môn học *" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none lg:col-span-2" />
-          <input id="tkbRoom" type="text" placeholder="Phòng / Link online" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl px-4 py-2 text-sm transition">Lưu TKB</button>
-        </form>
-      </div>
-
-      <div id="tkbGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-    </section>
-
-    <!-- ==================== TAB 2: LỊCH HỌC & DEADLINE ==================== -->
-    <section id="tab-schedule" class="tab-panel space-y-5">
-      <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-        <h2 class="font-bold text-base mb-3">➕ Thêm Lịch thi / Deadline bài tập</h2>
-        <form id="taskForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <input id="taskTitle" type="text" required placeholder="Nội dung (VD: Nộp lab Python)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none lg:col-span-2" />
-          <input id="taskSubject" type="text" placeholder="Môn học" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <input id="taskDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl px-4 py-2 text-sm transition">Thêm lịch</button>
-        </form>
-      </div>
-
-      <div class="space-y-2.5" id="taskList"></div>
-    </section>
-
-    <!-- ==================== TAB 3: MÔN HỌC CNTT & GHI CHÚ ==================== -->
-    <section id="tab-subjects" class="tab-panel space-y-5">
-      <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
-        <h2 class="font-bold text-base mb-3">➕ Thêm môn học mới</h2>
-        <form id="subjectForm" class="flex flex-wrap gap-3">
-          <input id="subName" type="text" required placeholder="Tên môn học (VD: Lập trình Python, Cấu trúc dữ liệu...)" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <input id="subCode" type="text" placeholder="Mã môn / Tín chỉ (tùy chọn)" class="w-full sm:w-48 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl px-5 py-2 text-sm transition">Thêm môn</button>
-        </form>
-      </div>
-
-      <div id="subjectNotesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- ==================== TAB 4: CÔNG THỨC & CODE ==================== -->
-    <section id="tab-formulas" class="tab-panel space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-4">
-          <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm sticky top-28">
-            <h2 class="font-bold text-base mb-3">➕ Thêm công thức / Code</h2>
-            <form id="formulaForm" class="space-y-3">
-              <div class="grid grid-cols-2 gap-2">
-                <select id="fmType" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none">
-                  <option value="math">Công thức Toán (LaTeX)</option>
-                  <option value="code">Code / Lệnh CNTT</option>
-                </select>
-                <input id="fmSubject" type="text" placeholder="Môn (VD: Python, Giải tích)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-              </div>
-              <input id="fmTitle" type="text" required placeholder="Tiêu đề (VD: Vòng lặp for, Đạo hàm)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-              <textarea id="fmContent" rows="3" required placeholder="Nhập LaTeX (VD: \int_0^1 x^2 dx) hoặc đoạn code..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono outline-none"></textarea>
-              <textarea id="fmNote" rows="2" placeholder="Giải thích / ghi chú thêm..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none"></textarea>
-              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-xl text-sm transition">Lưu vào kho</button>
-            </form>
+    <!-- ==================== TAB 1: TỔNG QUAN & DỮ LIỆU MẪU (READ-ONLY) ==================== -->
+    <section id="tab-overview" class="tab-pane active space-y-6">
+      <!-- Banner giới thiệu -->
+      <div class="rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-blue-600 text-white p-6 shadow-lg shadow-brand-500/15">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
+              <i class="fa-solid fa-shield-halved"></i> Phiên bản trình diễn cố định (Read-only)
+            </span>
+            <h2 class="text-2xl font-extrabold tracking-tight">Trợ lý Lập kế hoạch Học tập (Study Planner)</h2>
+            <p class="mt-1.5 text-sm text-indigo-100 leading-relaxed">
+              Dữ liệu mẫu tĩnh gồm 6 nhiệm vụ học tập của sinh viên năm nhất ngành CNTT. Trang web không lưu bộ nhớ trình duyệt và không có form chỉnh sửa — mọi người mở link đều xem cùng một nội dung đồng nhất.
+            </p>
+          </div>
+          <div class="px-4 py-3 rounded-xl bg-white/15 border border-white/15 text-center shrink-0">
+            <div class="text-[11px] text-indigo-100 uppercase tracking-wider font-semibold">Ngày tham chiếu</div>
+            <div id="today-label" class="text-base font-extrabold mt-0.5 tabular-nums">—</div>
           </div>
         </div>
+      </div>
 
-        <div class="lg:col-span-8 space-y-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="fmSearch" type="text" placeholder="🔍 Tìm công thức, lệnh, môn học..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none" />
-            <select id="fmFilter" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm outline-none">
-              <option value="all">Tất cả loại</option>
-              <option value="math">Chỉ Toán (LaTeX)</option>
-              <option value="code">Chỉ Code / Lệnh</option>
-            </select>
+      <!-- Thẻ KPI cố định tính từ dữ liệu mẫu -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-layer-group"></i>
           </div>
-          <div id="formulaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tổng nhiệm vụ</div>
+            <div id="kpi-total" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Hoàn thành</div>
+            <div id="kpi-done" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Chưa xong</div>
+            <div id="kpi-pending" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Quá hạn</div>
+            <div id="kpi-overdue" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+          </div>
         </div>
       </div>
-    </section>
 
-  </main>
+      <!-- Thanh tiến độ hoàn thành tổng thể -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-brand-500"></i> Tiến độ hoàn thành tổng thể
+          </h3>
+          <span id="progress-label" class="text-sm font-extrabold text-brand-600 dark:text-brand-400 tabular-nums">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
 
-  <footer class="mt-8 border-t border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60">
-    <div class="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-      📌 Trang web phục vụ <strong>mục đích học tập cá nhân, phi thương mại</strong>. Toàn bộ dữ liệu tự động lưu trên trình duyệt của bạn.
-    </div>
-  </footer>
+      <!-- Cảnh báo nhiệm vụ quá hạn tự động nổi bật -->
+      <div id="overdue-alert-box" class="hidden rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-5">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-bell text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-sm font-bold text-rose-800 dark:text-rose-300">Cảnh báo các nhiệm vụ đã quá hạn</h3>
+            <ul id="overdue-list" class="mt-2 space-y-1.5 text-xs text-rose-700 dark:text-rose-200">
+              <!-- Rendered by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
 
-  <script>
-    const KEY = 'it_study_hub_v1';
-    const defaultData = {
-      tkb: [
-        { id: '1', day: '2', time: '07:30 - 09:30', subject: 'Lập trình Python', room: 'Phòng máy A1' },
-        { id: '2', day: '4', time: '13:00 - 15:00', subject: 'Giải tích', room: 'B203' },
-      ],
-      tasks: [
-        { id: '1', title: 'Hoàn thành bài tập thực hành Python', subject: 'Python', date: '2026-12-31', done: false }
-      ],
-      subjects: [
-        { id: '1', name: 'Lập trình Python', code: '3 TC', note: '- Xem lại hàm, danh sách (list) và vòng lặp for/while.\n- Chú ý xử lý ngoại lệ try/except.' },
-        { id: '2', name: 'Đại số tuyến tính', code: '3 TC', note: '- Ôn cách tính định thức ma trận cấp 3 và hệ phương trình tuyến tính.' },
-        { id: '3', name: 'Xác suất thống kê', code: '3 TC', note: '- Phân biệt công thức xác suất có điều kiện và công thức Bayes.' }
-      ],
-      formulas: [
-        { id: '1', type: 'math', subject: 'Xác suất thống kê', title: 'Công thức xác suất Bayes', content: 'P(A|B) = \\frac{P(B|A) \\cdot P(A)}{P(B)}', note: 'Dùng để cập nhật xác suất khi biết thêm thông tin B.' },
-        { id: '2', type: 'code', subject: 'Python', title: 'List Comprehension cơ bản', content: 'squares = [x**2 for x in range(10) if x % 2 == 0]', note: 'Tạo danh sách bình phương các số chẵn từ 0 đến 8.' }
-      ]
-    };
-
-    let state = JSON.parse(localStorage.getItem(KEY)) || defaultData;
-
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
-    }
-
-    let toastT;
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastT);
-      toastT = setTimeout(() => el.classList.add('hidden'), 2000);
-    }
-
-    // Theme
-    const themeIcon = document.getElementById('themeIcon');
-    if (localStorage.getItem('theme') === 'dark') {
-      document.documentElement.classList.add('dark');
-      themeIcon.textContent = '☀️';
-    }
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const dark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', dark ? 'dark' : 'light');
-      themeIcon.textContent = dark ? '☀️' : '🌙';
-    });
-
-    // Tabs
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tab').forEach(b => {
-          b.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap';
-        });
-        btn.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm whitespace-nowrap';
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        if (btn.dataset.tab === 'formulas' && window.MathJax && MathJax.typesetPromise) {
-          MathJax.typesetPromise().catch(() => {});
-        }
-      });
-    });
-
-    // -------- TKB --------
-    const days = [
-      { key: '2', label: 'Thứ 2', jsDay: 1 },
-      { key: '3', label: 'Thứ 3', jsDay: 2 },
-      { key: '4', label: 'Thứ 4', jsDay: 3 },
-      { key: '5', label: 'Thứ 5', jsDay: 4 },
-      { key: '6', label: 'Thứ 6', jsDay: 5 },
-      { key: '7', label: 'Thứ 7', jsDay: 6 },
-      { key: 'CN', label: 'Chủ nhật', jsDay: 0 }
-    ];
-
-    function renderTKB() {
-      const today = new Date().getDay();
-      document.getElementById('tkbGrid').innerHTML = days.map(d => {
-        const isToday = d.jsDay === today;
-        const items = state.tkb.filter(x => x.day === d.key).sort((a, b) => a.time.localeCompare(b.time));
-        return `
-          <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border ${isToday ? 'border-indigo-500 ring-1 ring-indigo-500/30' : 'border-slate-200/80 dark:border-slate-800'} p-4 shadow-sm flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-sm ${isToday ? 'text-indigo-600 dark:text-indigo-400' : ''}">${d.label}</h3>
-              ${isToday ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Hôm nay</span>' : ''}
+      <!-- Bộ lọc CHỈ ĐỂ XEM + Bảng 6 nhiệm vụ mẫu (Read-only) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-brand-500"></i> Danh sách 6 nhiệm vụ học tập mẫu
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bộ lọc chỉ dùng để xem và tra cứu (không có nút thêm, sửa hay xóa).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Ô tìm kiếm -->
+            <div class="relative flex-1 sm:flex-none sm:w-56">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="filter-search" type="text" oninput="renderTasks()" placeholder="Tìm môn học, nhiệm vụ..." class="w-full pl-8 pr-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
-            ${items.length === 0 ? '<p class="text-xs text-slate-400 py-2">Trống lịch</p>' : items.map(it => `
-              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${escapeHtml(it.time)}</p>
-                  <p class="text-sm font-bold">${escapeHtml(it.subject)}</p>
-                  ${it.room ? `<p class="text-[11px] text-slate-500">${escapeHtml(it.room)}</p>` : ''}
-                </div>
-                <button onclick="delTKB('${it.id}')" class="text-xs text-rose-500 hover:text-rose-700" title="Xóa">✕</button>
-              </div>
-            `).join('')}
+            <!-- Dropdown Mức ưu tiên -->
+            <select id="filter-priority" onchange="renderTasks()" class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">Tất cả mức ưu tiên</option>
+              <option value="Cao">Ưu tiên: Cao</option>
+              <option value="Trung bình">Ưu tiên: Trung bình</option>
+              <option value="Thấp">Ưu tiên: Thấp</option>
+            </select>
+            <!-- Checkbox Chỉ xem nhiệm vụ chưa hoàn thành -->
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 cursor-pointer select-none hover:border-brand-400 transition">
+              <input id="filter-incomplete" type="checkbox" onchange="renderTasks()" class="w-3.5 h-3.5 rounded accent-brand-600 cursor-pointer" />
+              <span>Chỉ xem nhiệm vụ chưa hoàn thành</span>
+            </label>
           </div>
-        `;
-      }).join('');
-    }
+        </div>
 
-    document.getElementById('tkbForm').addEventListener('submit', e => {
-      e.preventDefault();
-      state.tkb.push({
-        id: Date.now().toString(),
-        day: document.getElementById('tkbDay').value,
-        time: document.getElementById('tkbTime').value.trim(),
-        subject: document.getElementById('tkbSubject').value.trim(),
-        room: document.getElementById('tkbRoom').value.trim()
-      });
-      save(); renderTKB(); e.target.reset(); toast('Đã thêm vào thời khóa biểu!');
-    });
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3 whitespace-nowrap">ID</th>
+                <th class="px-4 py-3 whitespace-nowrap">Môn học</th>
+                <th class="px-4 py-3">Tên nhiệm vụ</th>
+                <th class="px-4 py-3 whitespace-nowrap">Hạn chót</th>
+                <th class="px-4 py-3 whitespace-nowrap">Mức ưu tiên</th>
+                <th class="px-4 py-3 whitespace-nowrap">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="tasks-footer" class="px-4 py-3 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
 
-    window.delTKB = id => {
-      state.tkb = state.tkb.filter(x => x.id !== id);
-      save(); renderTKB();
-    };
+    <!-- ==================== TAB 2: PHÂN TÍCH IPO & THUẬT TOÁN ==================== -->
+    <section id="tab-ipo" class="tab-pane space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Phân tích IPO, Phân rã Bài toán & Thuật toán</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Tóm tắt các mục 3, 4 và 5 chuẩn báo cáo dự án môn Nhập môn ngành CNTT.</p>
+      </div>
 
-    // -------- TASKS / DEADLINE --------
-    function renderTasks() {
-      const list = [...state.tasks].sort((a, b) => (a.done - b.done) || a.date.localeCompare(b.date));
-      const el = document.getElementById('taskList');
-      if (list.length === 0) {
-        el.innerHTML = '<div class="p-8 text-center text-sm text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">Chưa có lịch thi / deadline nào.</div>';
-        return;
-      }
-      el.innerHTML = list.map(t => `
-        <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between gap-3 shadow-sm">
-          <label class="flex items-center gap-3 cursor-pointer flex-1">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="w-4 h-4 accent-indigo-600" />
-            <div class="${t.done ? 'line-through opacity-50' : ''}">
-              <p class="font-semibold text-sm">${escapeHtml(t.title)}</p>
-              <p class="text-xs text-slate-500">
-                ${t.subject ? `<span class="font-medium text-indigo-600 dark:text-indigo-400">${escapeHtml(t.subject)}</span> • ` : ''}
-                Hạn: ${escapeHtml(t.date)}
+      <!-- Bảng Input - Process - Output -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-table-columns text-brand-500"></i>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Bảng Input – Process – Output (IPO)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3 w-1/3 border-r border-slate-200 dark:border-slate-700">Input (Đầu vào)</th>
+                <th class="px-5 py-3 w-1/3 border-r border-slate-200 dark:border-slate-700">Process (Xử lý)</th>
+                <th class="px-5 py-3 w-1/3">Output (Đầu ra)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr class="align-top text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                <td class="px-5 py-4 border-r border-slate-100 dark:border-slate-800">
+                  <ul class="list-disc pl-4 space-y-1.5">
+                    <li>Tên nhiệm vụ học tập</li>
+                    <li>Môn học (VD: Nhập môn CNTT, Giải tích 1...)</li>
+                    <li>Hạn chót định dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400">YYYY-MM-DD</code></li>
+                    <li>Mức ưu tiên (<span class="font-semibold">Cao / Trung bình / Thấp</span>)</li>
+                    <li>Lựa chọn chức năng từ menu (0–6)</li>
+                  </ul>
+                </td>
+                <td class="px-5 py-4 border-r border-slate-100 dark:border-slate-800">
+                  <ul class="list-disc pl-4 space-y-1.5">
+                    <li>Kiểm tra hợp lệ tên không rỗng & định dạng ngày tháng</li>
+                    <li>Lưu trữ danh sách dưới dạng <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400">list</code> các <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400">dictionary</code></li>
+                    <li>Lọc nhiệm vụ chưa hoàn thành theo điều kiện</li>
+                    <li>So sánh <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">deadline &lt; today</code> để tìm nhiệm vụ quá hạn</li>
+                    <li>Tính tổng số lượng và tỷ lệ hoàn thành (%)</li>
+                  </ul>
+                </td>
+                <td class="px-5 py-4">
+                  <ul class="list-disc pl-4 space-y-1.5">
+                    <li>Bảng danh sách nhiệm vụ định dạng rõ ràng trên console</li>
+                    <li>Thông báo xác nhận thao tác hoặc báo lỗi nhập sai</li>
+                    <li>Thống kê tổng quan tiến độ học tập (%)</li>
+                    <li>Danh sách cảnh báo các nhiệm vụ quá hạn</li>
+                    <li>File dữ liệu <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">tasks.json</code> sau mỗi lần cập nhật</li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sơ đồ phân rã bài toán (Problem Decomposition) 4 module -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center gap-2 mb-5">
+          <i class="fa-solid fa-sitemap text-indigo-500"></i>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Sơ đồ phân rã bài toán (Problem Decomposition)</h3>
+        </div>
+        <div class="flex flex-col items-center">
+          <div class="px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-blue-600 text-white font-extrabold text-sm shadow-md">
+            HỆ THỐNG STUDY PLANNER (PYTHON)
+          </div>
+          <div class="w-0.5 h-6 bg-slate-300 dark:bg-slate-700"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+            <div class="p-4 rounded-2xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/60 dark:bg-indigo-950/30">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-3 text-sm font-bold">1</div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Module Quản lý Dữ liệu</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Đọc/ghi file <code>tasks.json</code> an toàn bằng <code>try/except</code>, khởi tạo list rỗng nếu chưa có file, sinh ID tự tăng.
               </p>
             </div>
-          </label>
-          <button onclick="delTask('${t.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300">Xóa</button>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('taskForm').addEventListener('submit', e => {
-      e.preventDefault();
-      state.tasks.push({
-        id: Date.now().toString(),
-        title: document.getElementById('taskTitle').value.trim(),
-        subject: document.getElementById('taskSubject').value.trim(),
-        date: document.getElementById('taskDate').value,
-        done: false
-      });
-      save(); renderTasks(); e.target.reset(); toast('Đã thêm lịch / deadline!');
-    });
-
-    window.toggleTask = id => {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) { t.done = !t.done; save(); renderTasks(); }
-    };
-    window.delTask = id => {
-      state.tasks = state.tasks.filter(x => x.id !== id);
-      save(); renderTasks();
-    };
-
-    // -------- SUBJECTS & NOTES --------
-    function renderSubjects() {
-      const grid = document.getElementById('subjectNotesGrid');
-      if (state.subjects.length === 0) {
-        grid.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">Chưa có môn học nào. Hãy thêm ở trên!</div>';
-        return;
-      }
-      grid.innerHTML = state.subjects.map(s => `
-        <div class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col gap-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-base">${escapeHtml(s.name)}</h3>
-              ${s.code ? `<span class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">${escapeHtml(s.code)}</span>` : ''}
+            <div class="p-4 rounded-2xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-blue-950/30">
+              <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-3 text-sm font-bold">2</div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Module Kiểm tra Nhập liệu</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Xác thực tên nhiệm vụ không rỗng, kiểm tra ngày theo chuẩn <code>YYYY-MM-DD</code> và kiểm tra lựa chọn ưu tiên/trạng thái hợp lệ.
+              </p>
             </div>
-            <button onclick="delSubject('${s.id}')" class="px-2 py-1 text-xs rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300">Xóa</button>
+            <div class="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/30">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3 text-sm font-bold">3</div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Module Xử lý Nghiệp vụ</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Thực hiện thêm nhiệm vụ, hiển thị toàn bộ hoặc lọc nhiệm vụ chưa hoàn thành, cập nhật trạng thái và xóa theo ID.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/60 dark:bg-rose-950/30">
+              <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center mb-3 text-sm font-bold">4</div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Module Thống kê & Cảnh báo</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Đếm tổng số task, tính tỷ lệ hoàn thành (%) và lọc danh sách nhiệm vụ quá hạn để cảnh báo sinh viên.
+              </p>
+            </div>
           </div>
-          <textarea
-            rows="5"
-            placeholder="Ghi chú riêng cho môn ${escapeHtml(s.name)} (tự động lưu)..."
-            oninput="updateSubjectNote('${s.id}', this.value)"
-            class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none"
-          >${escapeHtml(s.note)}</textarea>
         </div>
-      `).join('');
-    }
+      </div>
 
-    document.getElementById('subjectForm').addEventListener('submit', e => {
-      e.preventDefault();
-      state.subjects.unshift({
-        id: Date.now().toString(),
-        name: document.getElementById('subName').value.trim(),
-        code: document.getElementById('subCode').value.trim(),
-        note: ''
-      });
-      save(); renderSubjects(); e.target.reset(); toast('Đã thêm môn học!');
-    });
+      <!-- Pseudocode cho 3 chức năng cốt lõi -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Chức năng 1 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">1</span>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Thêm nhiệm vụ & kiểm tra ngày</h4>
+          </div>
+          <pre class="flex-1 p-4 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono">FUNCTION add_task(tasks):
+  INPUT title
+  IF title is empty:
+    PRINT "Tên không được trống"
+    RETURN
+  INPUT subject
+  REPEAT
+    INPUT deadline
+    IF deadline matches YYYY-MM-DD:
+      BREAK
+    PRINT "Sai định dạng ngày!"
+  END REPEAT
+  INPUT priority (Cao/TB/Thấp)
+  new_task = {id, title, subject,
+              deadline, priority,
+              status: "Chưa xong"}
+  APPEND new_task TO tasks
+  CALL save_tasks(tasks)
+END FUNCTION</pre>
+        </div>
 
-    window.updateSubjectNote = (id, val) => {
-      const s = state.subjects.find(x => x.id === id);
-      if (s) { s.note = val; save(); }
-    };
-    window.delSubject = id => {
-      if (!confirm('Xóa môn học và ghi chú này?')) return;
-      state.subjects = state.subjects.filter(x => x.id !== id);
-      save(); renderSubjects();
-    };
+        <!-- Chức năng 2 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">2</span>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Lọc nhiệm vụ chưa hoàn thành</h4>
+          </div>
+          <pre class="flex-1 p-4 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono">FUNCTION display_tasks(tasks,
+                       only_incomplete):
+  CREATE empty list filtered
+  FOR each t IN tasks:
+    IF only_incomplete == TRUE
+       AND t.status == "Hoàn thành":
+      CONTINUE
+    APPEND t TO filtered
+  END FOR
 
-    // -------- FORMULAS & CODE --------
-    function renderFormulas() {
-      const q = document.getElementById('fmSearch').value.toLowerCase().trim();
-      const ft = document.getElementById('fmFilter').value;
-      const list = state.formulas.filter(f => {
-        if (ft !== 'all' && f.type !== ft) return false;
-        if (!q) return true;
-        return (f.title + ' ' + f.subject + ' ' + f.content + ' ' + f.note).toLowerCase().includes(q);
-      });
-      const el = document.getElementById('formulaList');
-      if (list.length === 0) {
-        el.innerHTML = '<div class="col-span-full p-8 text-center text-sm text-slate-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl">Không tìm thấy công thức / code nào.</div>';
-        return;
-      }
-      el.innerHTML = list.map(f => `
-        <article class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-2.5">
+  IF filtered is empty:
+    PRINT "Danh sách trống"
+    RETURN
+
+  FOR each t IN filtered:
+    PRINT t.id, t.subject, t.title,
+          t.deadline, t.priority, t.status
+  END FOR
+END FUNCTION</pre>
+        </div>
+
+        <!-- Chức năng 3 -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">3</span>
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white">Thống kê & cảnh báo quá hạn</h4>
+          </div>
+          <pre class="flex-1 p-4 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono">FUNCTION show_statistics(tasks):
+  total = LENGTH(tasks)
+  IF total == 0:
+    PRINT "Chưa có dữ liệu"
+    RETURN
+
+  done = COUNT(t WHERE t.status == "Hoàn thành")
+  today = CURRENT_DATE (YYYY-MM-DD)
+  overdue = FILTER(t WHERE
+    t.status != "Hoàn thành"
+    AND t.deadline < today)
+  percent = (done / total) * 100
+
+  PRINT total, done, percent, LENGTH(overdue)
+  FOR each t IN overdue:
+    PRINT "CẢNH BÁO:", t.id, t.title
+  END FOR
+END FUNCTION</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: NHẬT KÝ AI & KIỂM THỬ (READ-ONLY) ==================== -->
+    <section id="tab-ai-test" class="tab-pane space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Nhật ký sử dụng AI & Bảng Test Case (Read-only)</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Dữ liệu cố định trình bày cho mục 8 và mục 9 của báo cáo đồ án.</p>
+      </div>
+
+      <!-- Bảng Nhật ký sử dụng AI (3 trường hợp bắt buộc) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-robot text-brand-500"></i> Nhật ký sử dụng AI (3 trường hợp bắt buộc)
+          </h3>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+            <i class="fa-solid fa-circle-check mr-1"></i>Đủ 3/3 tiêu chí bắt buộc
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Công việc & Phân loại</th>
+                <th class="px-5 py-3">AI được sử dụng như thế nào</th>
+                <th class="px-5 py-3">Quyết định của nhóm</th>
+                <th class="px-5 py-3">Kết quả / Điều chỉnh</th>
+              </tr>
+            </thead>
+            <tbody id="ai-log-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bảng Test Case (5 kịch bản tiêu biểu) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-vial-circle-check text-emerald-500"></i> Bảng Test Case kiểm thử (5 kịch bản tiêu biểu)
+          </h3>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+            5/5 Pass
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3 whitespace-nowrap">Mã TC</th>
+                <th class="px-5 py-3">Kịch bản kiểm thử</th>
+                <th class="px-5 py-3">Input</th>
+                <th class="px-5 py-3">Kết quả mong đợi</th>
+                <th class="px-5 py-3 whitespace-nowrap">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="tc-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INFOGRAPHIC BẢO VỆ ==================== -->
+    <section id="tab-infographic" class="tab-pane space-y-6">
+      <!-- Đồng hồ luyện tập Oral Defense 3 giai đoạn -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md ${f.type === 'code' ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'}">${f.type === 'code' ? 'CODE' : 'TOÁN'}</span>
-                ${f.subject ? `<span class="text-xs text-slate-500">#${escapeHtml(f.subject)}</span>` : ''}
-              </div>
-              <button onclick="delFormula('${f.id}')" class="text-xs text-rose-500 hover:text-rose-700">Xóa</button>
+            <h2 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-stopwatch text-brand-500"></i> Đồng hồ bấm giờ luyện tập Oral Defense (10 phút)
+            </h2>
+            <p id="timer-stage-label" class="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-1">
+              Giai đoạn 1: Trình bày Infographic (3 phút)
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="timer-display" class="text-3xl sm:text-4xl font-extrabold tabular-nums text-slate-900 dark:text-white px-4 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              03:00
             </div>
-            <h3 class="font-bold text-sm mb-2">${escapeHtml(f.title)}</h3>
-            ${f.type === 'code'
-              ? `<pre class="formula-box p-3 rounded-xl bg-slate-900 text-emerald-300 text-xs font-mono"><code>${escapeHtml(f.content)}</code></pre>`
-              : `<div class="formula-box p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 text-center">$$${f.content}$$</div>`
-            }
-            ${f.note ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-2 whitespace-pre-line">${escapeHtml(f.note)}</p>` : ''}
+            <div class="flex gap-2">
+              <button onclick="startPauseTimer()" id="timer-start-btn" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+                <i class="fa-solid fa-play mr-1.5"></i>Bắt đầu
+              </button>
+              <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i>Đặt lại
+              </button>
+              <button onclick="toggleFullscreen()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition">
+                <i class="fa-solid fa-expand mr-1"></i>Toàn màn hình
+              </button>
+            </div>
           </div>
-          <div class="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
-            <button onclick="copyFm('${f.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40">Sao chép</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <button onclick="selectTimerStage(0)" id="stage-btn-0" class="stage-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 transition">
+            1. Infographic (3 phút)
+          </button>
+          <button onclick="selectTimerStage(1)" id="stage-btn-1" class="stage-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            2. Live Demo (3 phút)
+          </button>
+          <button onclick="selectTimerStage(2)" id="stage-btn-2" class="stage-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            3. Vấn đáp Q&A (4 phút)
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung Infographic 1 trang Landscape gồm đủ 8 mục bắt buộc -->
+      <div id="infographic-board" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-md space-y-4">
+        <!-- Header Infographic -->
+        <div class="rounded-2xl bg-gradient-to-r from-brand-700 via-indigo-600 to-blue-600 text-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-200">Oral Defense Infographic • Nhập môn ngành CNTT</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">STUDY PLANNER — LẬP KẾ HOẠCH HỌC TẬP BẰNG PYTHON</h3>
           </div>
-        </article>
-      `).join('');
-      if (window.MathJax && MathJax.typesetPromise) {
-        MathJax.typesetPromise([el]).catch(() => {});
+          <div class="flex gap-2 text-xs font-bold shrink-0">
+            <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/15">Python Console</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/15">JSON I/O</span>
+          </div>
+        </div>
+
+        <!-- Lưới 8 mục bắt buộc dạng Landscape (4 cột x 2 hàng trên desktop) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+          <!-- 1. Tên dự án & vấn đề thực tế -->
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+            <div class="font-extrabold text-brand-600 dark:text-brand-400 uppercase text-[11px] mb-1.5">1. Tên dự án & Vấn đề thực tế</div>
+            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+              Sinh viên năm nhất dễ quên deadline nhiều môn học khi ghi chú rời rạc. <strong>Study Planner</strong> giúp quản lý tập trung, sắp xếp ưu tiên và tự động cảnh báo quá hạn.
+            </p>
+          </div>
+
+          <!-- 2. Input – Process – Output -->
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 uppercase text-[11px] mb-1.5">2. Input – Process – Output</div>
+            <ul class="space-y-1 text-slate-700 dark:text-slate-200">
+              <li><strong>In:</strong> Tên, môn, hạn chót, ưu tiên.</li>
+              <li><strong>Pro:</strong> Validate ngày, lọc task, so sánh ngày hiện tại.</li>
+              <li><strong>Out:</strong> Bảng console, % tiến độ, cảnh báo, <code>tasks.json</code>.</li>
+            </ul>
+          </div>
+
+          <!-- 3. Problem Decomposition -->
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 uppercase text-[11px] mb-1.5">3. Problem Decomposition</div>
+            <ul class="space-y-1 text-slate-700 dark:text-slate-200">
+              <li>• Đọc / ghi dữ liệu JSON</li>
+              <li>• Kiểm tra hợp lệ nhập liệu</li>
+              <li>• Thêm / lọc / cập nhật / xóa task</li>
+              <li>• Thống kê & cảnh báo quá hạn</li>
+            </ul>
+          </div>
+
+          <!-- 4. Thuật toán chính -->
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+            <div class="font-extrabold text-violet-600 dark:text-violet-400 uppercase text-[11px] mb-1.5">4. Thuật toán chính</div>
+            <p class="text-slate-700 dark:text-slate-200 leading-relaxed font-mono text-[10.5px]">
+              done = count(status=="Hoàn thành")<br/>
+              overdue = [t for t if status!="Hoàn thành" and deadline &lt; today]<br/>
+              pct = (done / total) * 100
+            </p>
+          </div>
+
+          <!-- 5. Output chương trình console Python minh họa -->
+          <div class="p-4 rounded-xl border border-slate-700 bg-slate-900 text-emerald-300 font-mono text-[10px] leading-relaxed overflow-x-auto lg:col-span-2">
+            <div class="font-sans font-extrabold text-slate-300 uppercase text-[11px] mb-1.5">5. Output chương trình console Python minh họa</div>
+            <pre>--- THỐNG KÊ TIẾN ĐỘ HỌC TẬP ---
+  Tổng số nhiệm vụ   : 6
+  Đã hoàn thành      : 2 (33.3%)
+  Chưa hoàn thành    : 4
+  Số nhiệm vụ quá hạn: 1
+
+  [CẢNH BÁO QUÁ HẠN]:
+    - #2 [Giải tích 1] Nộp bài tập đạo hàm (Hạn: 2026-12-20)</pre>
+          </div>
+
+          <!-- 6. Testing -->
+          <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30">
+            <div class="font-extrabold text-emerald-700 dark:text-emerald-400 uppercase text-[11px] mb-1.5">6. Testing (5/5 Pass)</div>
+            <p class="text-slate-700 dark:text-slate-200 leading-relaxed">
+              Đã kiểm thử: thêm task hợp lệ, nhập sai định dạng ngày, danh sách rỗng, lọc task chưa xong và phát hiện quá hạn. Xử lý lỗi bằng <code>try/except</code>.
+            </p>
+          </div>
+
+          <!-- 7. AI Usage & 8. Bài học & hạn chế -->
+          <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/30 space-y-2">
+            <div>
+              <div class="font-extrabold text-amber-700 dark:text-amber-400 uppercase text-[11px] mb-0.5">7. AI Usage</div>
+              <p class="text-slate-700 dark:text-slate-200 leading-snug">Dùng AI chọn <code>list of dict</code>, từ chối SQLite/Tkinter quá phức tạp, tự bổ sung validate ngày.</p>
+            </div>
+            <div class="pt-1.5 border-t border-amber-200 dark:border-amber-800/60">
+              <div class="font-extrabold text-rose-700 dark:text-rose-400 uppercase text-[11px] mb-0.5">8. Bài học & Hạn chế</div>
+              <p class="text-slate-700 dark:text-slate-200 leading-snug">Hiểu rõ luồng dữ liệu & kiểm thử. Hạn chế: console đơn giản, chưa có thông báo đẩy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    Study Planner - IT Course Project (Read-only) • Không sử dụng localStorage / sessionStorage • Dữ liệu mẫu tĩnh đồng nhất cho mọi người xem.
+  </footer>
+
+  <!-- ==================== JAVASCRIPT THUẦN (READ-ONLY STATIC DATA) ==================== -->
+  <script>
+    // Dữ liệu mẫu tĩnh cố định (không dùng localStorage hay sessionStorage)
+    const REFERENCE_DATE = '2026-12-30';
+
+    const SAMPLE_TASKS = [
+      { id: 1, subject: 'Nhập môn CNTT', title: 'Hoàn thiện báo cáo Course Project 11 mục', deadline: '2026-12-31', priority: 'Cao', status: 'Đang làm' },
+      { id: 2, subject: 'Giải tích 1', title: 'Nộp bài tập ứng dụng đạo hàm chương 3', deadline: '2026-12-20', priority: 'Cao', status: 'Chưa xong' },
+      { id: 3, subject: 'Lập trình Python', title: 'Viết hàm kiểm tra định dạng ngày YYYY-MM-DD', deadline: '2026-12-25', priority: 'Trung bình', status: 'Hoàn thành' },
+      { id: 4, subject: 'Đại số tuyến tính', title: 'Ôn tập ma trận nghịch đảo & định thức', deadline: '2027-01-05', priority: 'Trung bình', status: 'Chưa xong' },
+      { id: 5, subject: 'Tiếng Anh', title: 'Luyện thuyết trình 3 phút bằng tiếng Anh', deadline: '2027-01-08', priority: 'Thấp', status: 'Chưa xong' },
+      { id: 6, subject: 'Nhập môn CNTT', title: 'Thiết kế Infographic landscape bảo vệ', deadline: '2026-12-28', priority: 'Cao', status: 'Hoàn thành' }
+    ];
+
+    const AI_LOGS = [
+      {
+        task: 'Data structure',
+        badge: '(1) AI giúp ích rõ ràng',
+        badgeClass: 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300',
+        how: 'Hỏi AI so sánh list đơn giản và list chứa dictionary để lưu nhiệm vụ học tập.',
+        decision: 'Chọn list of dictionary',
+        result: 'Dễ biểu diễn đủ thuộc tính (id, môn học, hạn chót, ưu tiên, trạng thái) và xuất file JSON gọn gàng.'
+      },
+      {
+        task: 'Đề xuất thư viện',
+        badge: '(2) AI đề xuất chưa phù hợp',
+        badgeClass: 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300',
+        how: 'AI gợi ý sử dụng cơ sở dữ liệu SQLite và giao diện đồ họa Tkinter.',
+        decision: 'Từ chối đề xuất',
+        result: 'Vượt quá yêu cầu môn năm nhất; giữ lại ứng dụng Python console với file JSON cơ bản.'
+      },
+      {
+        task: 'Validation & Debugging',
+        badge: '(3) Nhóm tự sửa / từ chối',
+        badgeClass: 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300',
+        how: 'Phiên bản code đầu AI sinh chưa kiểm tra lỗi nhập ngày sai định dạng và nhập ID bằng chữ.',
+        decision: 'Chỉnh sửa & bổ sung',
+        result: 'Tự bổ sung hàm kiểm tra ngày YYYY-MM-DD và bọc khối try/except ValueError.'
+      }
+    ];
+
+    const TEST_CASES = [
+      { id: 'TC01', scenario: 'Thêm nhiệm vụ hợp lệ', input: 'Tên: Ôn Python, Môn: CNTT, Hạn: 2026-12-31, Ưu tiên: Cao', expected: 'Thêm thành công ID #1, lưu vào tasks.json', status: 'Pass' },
+      { id: 'TC02', scenario: 'Nhập ngày sai định dạng', input: '31/12/2026', expected: 'Báo lỗi sai định dạng, yêu cầu nhập lại YYYY-MM-DD', status: 'Pass' },
+      { id: 'TC03', scenario: 'Xem / xóa khi danh sách rỗng', input: 'Chọn chức năng xem hoặc xóa khi chưa có task', expected: 'Không crash, thông báo danh sách đang trống', status: 'Pass' },
+      { id: 'TC04', scenario: 'Lọc nhiệm vụ chưa hoàn thành', input: 'Bật bộ lọc chưa hoàn thành', expected: 'Chỉ hiển thị các task có trạng thái khác Hoàn thành', status: 'Pass' },
+      { id: 'TC05', scenario: 'Cảnh báo nhiệm vụ quá hạn', input: 'Task Chưa xong có hạn 2026-12-20', expected: 'Đếm đúng số task quá hạn và hiển thị cảnh báo', status: 'Pass' }
+    ];
+
+    let isDarkMode = false;
+
+    // ==================== DARK / LIGHT MODE ====================
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.documentElement.classList.toggle('dark', isDarkMode);
+      document.getElementById('theme-text').textContent = isDarkMode ? 'Chế độ sáng' : 'Chế độ tối';
+    }
+
+    // ==================== CHUYỂN TAB ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-brand-600 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== RENDER TAB 1: KPI, OVERDUE & BẢNG READ-ONLY ====================
+    function renderKPIAndOverdue() {
+      document.getElementById('today-label').textContent = REFERENCE_DATE;
+
+      const total = SAMPLE_TASKS.length;
+      const done = SAMPLE_TASKS.filter(t => t.status === 'Hoàn thành').length;
+      const pending = total - done;
+      const overdueTasks = SAMPLE_TASKS.filter(t => t.status !== 'Hoàn thành' && t.deadline < REFERENCE_DATE);
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-done').textContent = done;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-overdue').textContent = overdueTasks.length;
+      document.getElementById('progress-label').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const alertBox = document.getElementById('overdue-alert-box');
+      const overdueList = document.getElementById('overdue-list');
+      if (overdueTasks.length > 0) {
+        alertBox.classList.remove('hidden');
+        overdueList.innerHTML = overdueTasks.map(t =>
+          `<li class="flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-rose-500"></i><span><strong>#${t.id} [${t.subject}]</strong> ${t.title} — Hạn chót: <span class="font-bold">${t.deadline}</span></span></li>`
+        ).join('');
+      } else {
+        alertBox.classList.add('hidden');
       }
     }
 
-    document.getElementById('formulaForm').addEventListener('submit', e => {
-      e.preventDefault();
-      state.formulas.unshift({
-        id: Date.now().toString(),
-        type: document.getElementById('fmType').value,
-        subject: document.getElementById('fmSubject').value.trim(),
-        title: document.getElementById('fmTitle').value.trim(),
-        content: document.getElementById('fmContent').value.trim(),
-        note: document.getElementById('fmNote').value.trim()
+    function getPriorityBadge(priority) {
+      if (priority === 'Cao') return 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+      if (priority === 'Trung bình') return 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
+      return 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300';
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Hoàn thành') return 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+      if (status === 'Đang làm') return 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300';
+      return 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+    }
+
+    function renderTasks() {
+      const keyword = document.getElementById('filter-search').value.trim().toLowerCase();
+      const priorityFilter = document.getElementById('filter-priority').value;
+      const onlyIncomplete = document.getElementById('filter-incomplete').checked;
+
+      const filtered = SAMPLE_TASKS.filter(t => {
+        if (onlyIncomplete && t.status === 'Hoàn thành') return false;
+        if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
+        if (keyword && !`${t.subject} ${t.title}`.toLowerCase().includes(keyword)) return false;
+        return true;
       });
-      save(); renderFormulas(); e.target.reset(); toast('Đã lưu công thức / code!');
-    });
 
-    window.copyFm = id => {
-      const f = state.formulas.find(x => x.id === id);
-      if (f) navigator.clipboard.writeText(f.content).then(() => toast('Đã sao chép!'));
-    };
-    window.delFormula = id => {
-      state.formulas = state.formulas.filter(x => x.id !== id);
-      save(); renderFormulas();
-    };
-    document.getElementById('fmSearch').addEventListener('input', renderFormulas);
-    document.getElementById('fmFilter').addEventListener('change', renderFormulas);
+      const tbody = document.getElementById('tasks-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-slate-400">Không có nhiệm vụ nào khớp với bộ lọc hiện tại.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(t => {
+          const isOverdue = t.status !== 'Hoàn thành' && t.deadline < REFERENCE_DATE;
+          return `
+            <tr class="${isOverdue ? 'bg-rose-50/50 dark:bg-rose-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} transition">
+              <td class="px-4 py-3 font-bold text-xs text-brand-600 dark:text-brand-400 whitespace-nowrap">#${t.id}</td>
+              <td class="px-4 py-3 font-semibold text-xs text-slate-800 dark:text-slate-100 whitespace-nowrap">${t.subject}</td>
+              <td class="px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                ${t.title}
+                ${isOverdue ? '<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Quá hạn</span>' : ''}
+              </td>
+              <td class="px-4 py-3 text-xs font-mono whitespace-nowrap ${isOverdue ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-600 dark:text-slate-300'}">${t.deadline}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getPriorityBadge(t.priority)}">${t.priority}</span>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getStatusBadge(t.status)}">${t.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
 
-    // Export / Import
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'it-study-hub-backup.json'; a.click();
-      URL.revokeObjectURL(url); toast('Đã tải file sao lưu JSON!');
-    });
+      document.getElementById('tasks-footer').textContent = `Đang hiển thị ${filtered.length} / ${SAMPLE_TASKS.length} nhiệm vụ mẫu (chế độ chỉ đọc).`;
+    }
 
-    document.getElementById('importInput').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(r.result);
-          if (data.tkb && data.subjects && data.formulas) {
-            state = data; save();
-            renderTKB(); renderTasks(); renderSubjects(); renderFormulas();
-            toast('Đã khôi phục dữ liệu!');
+    // ==================== RENDER TAB 3: AI LOGS & TEST CASES ====================
+    function renderAILogsAndTests() {
+      document.getElementById('ai-log-tbody').innerHTML = AI_LOGS.map(l => `
+        <tr class="align-top hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="px-5 py-3.5 whitespace-nowrap">
+            <div class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">${l.task}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${l.badgeClass}">${l.badge}</span>
+          </td>
+          <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">${l.how}</td>
+          <td class="px-5 py-3.5 text-xs font-semibold text-slate-800 dark:text-slate-200">${l.decision}</td>
+          <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">${l.result}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tc-tbody').innerHTML = TEST_CASES.map(tc => `
+        <tr class="align-top hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="px-5 py-3.5 font-bold text-xs text-brand-600 dark:text-brand-400 whitespace-nowrap">${tc.id}</td>
+          <td class="px-5 py-3.5 font-semibold text-xs text-slate-900 dark:text-white">${tc.scenario}</td>
+          <td class="px-5 py-3.5 text-xs font-mono text-slate-600 dark:text-slate-300">${tc.input}</td>
+          <td class="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">${tc.expected}</td>
+          <td class="px-5 py-3.5 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">
+              <i class="fa-solid fa-check mr-1"></i>${tc.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== TAB 4: ĐỒNG HỒ BẤM GIỜ & FULLSCREEN ====================
+    const TIMER_STAGES = [
+      { label: 'Giai đoạn 1: Trình bày Infographic (3 phút)', seconds: 180 },
+      { label: 'Giai đoạn 2: Live Demo (3 phút)', seconds: 180 },
+      { label: 'Giai đoạn 3: Vấn đáp Q&A (4 phút)', seconds: 240 }
+    ];
+    let currentStage = 0;
+    let remainingSeconds = TIMER_STAGES[0].seconds;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function selectTimerStage(idx) {
+      stopTimer();
+      currentStage = idx;
+      remainingSeconds = TIMER_STAGES[idx].seconds;
+      document.getElementById('timer-stage-label').textContent = TIMER_STAGES[idx].label;
+      const disp = document.getElementById('timer-display');
+      disp.textContent = formatTime(remainingSeconds);
+      disp.classList.remove('text-rose-600', 'dark:text-rose-400');
+
+      document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'stage-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 transition';
+        } else {
+          btn.className = 'stage-btn py-2 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition';
+        }
+      });
+    }
+
+    function startPauseTimer() {
+      if (timerInterval) {
+        stopTimer();
+      } else {
+        document.getElementById('timer-start-btn').innerHTML = '<i class="fa-solid fa-pause mr-1.5"></i>Tạm dừng';
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            const disp = document.getElementById('timer-display');
+            disp.textContent = formatTime(remainingSeconds);
+            if (remainingSeconds <= 30) {
+              disp.classList.add('text-rose-600', 'dark:text-rose-400');
+            }
+          } else {
+            stopTimer();
           }
-        } catch { toast('File JSON không hợp lệ.'); }
-      };
-      r.readAsText(file);
-    });
+        }, 1000);
+      }
+    }
 
-    // Init
-    renderTKB();
-    renderTasks();
-    renderSubjects();
-    renderFormulas();
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById('timer-start-btn').innerHTML = '<i class="fa-solid fa-play mr-1.5"></i>Bắt đầu';
+    }
+
+    function resetTimer() {
+      selectTimerStage(currentStage);
+    }
+
+    function toggleFullscreen() {
+      const board = document.getElementById('infographic-board');
+      if (!document.fullscreenElement) {
+        if (board.requestFullscreen) board.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // ==================== KHỞI TẠO ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKPIAndOverdue();
+      renderTasks();
+      renderAILogsAndTests();
+    });
   </script>
 </body>
 </html>
