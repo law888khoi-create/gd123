@@ -108,20 +108,14 @@
     <section id="tab-overview" class="tab-pane active space-y-6">
       <!-- Banner giới thiệu -->
       <div class="rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-blue-600 text-white p-6 shadow-lg shadow-brand-500/15">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
-              <i class="fa-solid fa-shield-halved"></i> Phiên bản trình diễn cố định (Read-only)
-            </span>
-            <h2 class="text-2xl font-extrabold tracking-tight">Trợ lý Lập kế hoạch Học tập (Study Planner)</h2>
-            <p class="mt-1.5 text-sm text-indigo-100 leading-relaxed">
-              Dữ liệu mẫu tĩnh gồm 6 nhiệm vụ học tập của sinh viên năm nhất ngành CNTT. Trang web không lưu bộ nhớ trình duyệt và không có form chỉnh sửa — mọi người mở link đều xem cùng một nội dung đồng nhất.
-            </p>
-          </div>
-          <div class="px-4 py-3 rounded-xl bg-white/15 border border-white/15 text-center shrink-0">
-            <div class="text-[11px] text-indigo-100 uppercase tracking-wider font-semibold">Ngày tham chiếu</div>
-            <div id="today-label" class="text-base font-extrabold mt-0.5 tabular-nums">—</div>
-          </div>
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
+            <i class="fa-solid fa-shield-halved"></i> Phiên bản trình diễn cố định (Read-only)
+          </span>
+          <h2 class="text-2xl font-extrabold tracking-tight">Trợ lý Lập kế hoạch Học tập (Study Planner)</h2>
+          <p class="mt-1.5 text-sm text-indigo-100 leading-relaxed">
+            Dữ liệu mẫu tĩnh gồm 6 nhiệm vụ học tập của sinh viên năm nhất ngành CNTT. Trang web không lưu bộ nhớ trình duyệt và không có form chỉnh sửa — mọi người mở link đều xem cùng một nội dung đồng nhất.
+          </p>
         </div>
       </div>
 
@@ -639,7 +633,9 @@ END FUNCTION</pre>
   <!-- ==================== JAVASCRIPT THUẦN (READ-ONLY STATIC DATA) ==================== -->
   <script>
     // Dữ liệu mẫu tĩnh cố định (không dùng localStorage hay sessionStorage)
-    const REFERENCE_DATE = '2026-12-30';
+    // Dùng ngày hiện tại của trình duyệt ngầm bên trong để kiểm tra nhiệm vụ quá hạn
+    const now = new Date();
+    const REFERENCE_DATE = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
     const SAMPLE_TASKS = [
       { id: 1, subject: 'Nhập môn CNTT', title: 'Hoàn thiện báo cáo Course Project 11 mục', deadline: '2026-12-31', priority: 'Cao', status: 'Đang làm' },
@@ -711,8 +707,6 @@ END FUNCTION</pre>
 
     // ==================== RENDER TAB 1: KPI, OVERDUE & BẢNG READ-ONLY ====================
     function renderKPIAndOverdue() {
-      document.getElementById('today-label').textContent = REFERENCE_DATE;
-
       const total = SAMPLE_TASKS.length;
       const done = SAMPLE_TASKS.filter(t => t.status === 'Hoàn thành').length;
       const pending = total - done;
