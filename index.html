@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sổ Tay Công Thức Toán – Lý – Hóa</title>
+  <title>Sổ Tay Công Thức Toán – Lý – Hóa | Học Tập Cá Nhân</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -36,138 +36,205 @@
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
     .formula-box { overflow-x: auto; }
+    .card-hover { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.25s ease forwards; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-lg transition-all"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-800/80 backdrop-blur border-b border-slate-200 dark:border-slate-700">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-500/20">
           ∑
         </div>
         <div>
-          <h1 class="font-bold text-lg leading-tight">Sổ Tay Công Thức</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Toán • Vật Lý • Hóa Học (Tự thêm & lưu trữ)</p>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg tracking-tight leading-tight">Sổ Tay Công Thức</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-700/50">
+              Phi thương mại
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Toán • Vật Lý • Hóa Học — Phục vụ học tập cá nhân</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="exportBtn" class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-          Xuất JSON
+        <button id="exportBtn" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition shadow-sm">
+          ⬇ Xuất JSON
         </button>
-        <label class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
-          Nhập JSON
+        <label class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer shadow-sm">
+          ⬆ Nhập JSON
           <input id="importInput" type="file" accept=".json" class="hidden" />
         </label>
-        <button id="themeToggle" class="p-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Đổi giao diện Sáng/Tối">
+        <button id="themeToggle" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition shadow-sm" title="Đổi giao diện Sáng/Tối">
           <span id="themeIcon">🌙</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
-    <!-- Form thêm / sửa công thức -->
-    <section class="lg:col-span-4">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sticky top-20">
-        <h2 id="formTitle" class="font-bold text-base mb-4">➕ Thêm công thức mới</h2>
-
-        <form id="formulaForm" class="space-y-4">
-          <input type="hidden" id="editId" />
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium mb-1">Môn học</label>
-              <select id="subject" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                <option value="Toán">Toán Học</option>
-                <option value="Lý">Vật Lý</option>
-                <option value="Hóa">Hóa Học</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Tag / Chủ đề</label>
-              <input id="tag" type="text" placeholder="VD: Đạo hàm, Ester..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium mb-1">Tên công thức *</label>
-            <input id="title" type="text" required placeholder="VD: Chu kì con lắc đơn" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium mb-1">Công thức (hỗ trợ LaTeX) *</label>
-            <!-- Thanh ký hiệu nhanh -->
-            <div class="flex flex-wrap gap-1 mb-1.5" id="quickSymbols">
-              <button type="button" data-sym="\frac{a}{b}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">a/b</button>
-              <button type="button" data-sym="\sqrt{x}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">√x</button>
-              <button type="button" data-sym="x^{n}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">xⁿ</button>
-              <button type="button" data-sym="\int_{a}^{b}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">∫</button>
-              <button type="button" data-sym="\pi" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">π</button>
-              <button type="button" data-sym="\omega" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">ω</button>
-              <button type="button" data-sym="\Delta" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">Δ</button>
-              <button type="button" data-sym="\xrightarrow{t^\circ}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">→t°</button>
-              <button type="button" data-sym="\text{...}" class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50">Chữ</button>
-            </div>
-            <textarea id="formula" rows="2" required placeholder="VD: T = 2\pi \sqrt{\frac{l}{g}}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-            <!-- Xem trước -->
-            <div class="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-dashed border-slate-300 dark:border-slate-600 min-h-[44px] flex items-center justify-center text-sm">
-              <div id="previewBox" class="text-center">Xem trước công thức...</div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium mb-1">Ghi chú / Giải thích</label>
-            <textarea id="note" rows="3" placeholder="VD: l là chiều dài dây (m), g là gia tốc trọng trường..." class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-          </div>
-
-          <div class="flex gap-2">
-            <button type="submit" id="submitBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg text-sm transition shadow-sm">
-              Lưu công thức
-            </button>
-            <button type="button" id="cancelEditBtn" class="hidden px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-              Hủy
-            </button>
-          </div>
-        </form>
+    <!-- Thanh thống kê nhanh -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tổng công thức</p>
+          <p id="statTotal" class="text-2xl font-bold mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">📚</div>
       </div>
-    </section>
+      <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Toán Học</p>
+          <p id="statMath" class="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">∫</div>
+      </div>
+      <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Vật Lý</p>
+          <p id="statPhysics" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">⚡</div>
+      </div>
+      <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Hóa Học</p>
+          <p id="statChem" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">🧪</div>
+      </div>
+    </div>
 
-    <!-- Danh sách công thức -->
-    <section class="lg:col-span-8 space-y-4">
-      <!-- Thanh tìm kiếm & lọc -->
-      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-1.5" id="filterTabs">
-          <button data-filter="All" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white">Tất cả</button>
-          <button data-filter="Toán" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Toán</button>
-          <button data-filter="Lý" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Lý</button>
-          <button data-filter="Hóa" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">Hóa</button>
-          <button data-filter="Pinned" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">📌 Đã ghim</button>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Form thêm / sửa công thức -->
+      <section class="lg:col-span-4">
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="formTitle" class="font-bold text-base">➕ Thêm công thức mới</h2>
+          </div>
+
+          <form id="formulaForm" class="space-y-4">
+            <input type="hidden" id="editId" />
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1 text-slate-600 dark:text-slate-300">Môn học</label>
+                <select id="subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <option value="Toán">Toán Học</option>
+                  <option value="Lý">Vật Lý</option>
+                  <option value="Hóa">Hóa Học</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 text-slate-600 dark:text-slate-300">Tag / Chủ đề</label>
+                <input id="tag" type="text" placeholder="VD: Đạo hàm, Ester..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium mb-1 text-slate-600 dark:text-slate-300">Tên công thức *</label>
+              <input id="title" type="text" required placeholder="VD: Chu kì con lắc đơn" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium mb-1 text-slate-600 dark:text-slate-300">Công thức (hỗ trợ LaTeX) *</label>
+              <!-- Thanh ký hiệu nhanh -->
+              <div class="flex flex-wrap gap-1 mb-2" id="quickSymbols">
+                <button type="button" data-sym="\frac{a}{b}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">a/b</button>
+                <button type="button" data-sym="\sqrt{x}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">√x</button>
+                <button type="button" data-sym="x^{n}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">xⁿ</button>
+                <button type="button" data-sym="\int_{a}^{b}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">∫</button>
+                <button type="button" data-sym="\pi" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">π</button>
+                <button type="button" data-sym="\omega" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">ω</button>
+                <button type="button" data-sym="\Delta" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">Δ</button>
+                <button type="button" data-sym="\xrightarrow{t^\circ}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">→t°</button>
+                <button type="button" data-sym="\text{...}" class="px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">Chữ</button>
+              </div>
+              <textarea id="formula" rows="2" required placeholder="VD: T = 2\pi \sqrt{\frac{l}{g}}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+              <!-- Xem trước -->
+              <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-dashed border-slate-300 dark:border-slate-700 min-h-[48px] flex items-center justify-center text-sm">
+                <div id="previewBox" class="text-center text-slate-400">Xem trước công thức...</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium mb-1 text-slate-600 dark:text-slate-300">Ghi chú / Giải thích</label>
+              <textarea id="note" rows="3" placeholder="VD: l là chiều dài dây (m), g là gia tốc trọng trường..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" id="submitBtn" class="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-md shadow-indigo-500/20">
+                Lưu công thức
+              </button>
+              <button type="button" id="cancelEditBtn" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Hủy
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Danh sách công thức -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- Thanh tìm kiếm & lọc -->
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5" id="filterTabs">
+            <button data-filter="All" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm">Tất cả</button>
+            <button data-filter="Toán" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Toán</button>
+            <button data-filter="Lý" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Lý</button>
+            <button data-filter="Hóa" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Hóa</button>
+            <button data-filter="Pinned" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">📌 Đã ghim</button>
+          </div>
+
+          <input id="searchInput" type="text" placeholder="🔍 Tìm tên, tag, ghi chú..." class="w-full sm:w-60 px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
 
-        <input id="searchInput" type="text" placeholder="🔍 Tìm tên, tag, ghi chú..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
-      </div>
+        <!-- Thông tin số lượng -->
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+          <span id="countText">Đang hiển thị 0 công thức</span>
+          <span>Tự động lưu trên trình duyệt (localStorage)</span>
+        </div>
 
-      <!-- Thống kê nhỏ -->
-      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
-        <span id="countText">Đang hiển thị 0 công thức</span>
-        <span>Dữ liệu được lưu tự động trên trình duyệt</span>
-      </div>
-
-      <!-- Lưới thẻ công thức -->
-      <div id="formulaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
+        <!-- Lưới thẻ công thức -->
+        <div id="formulaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </div>
   </main>
 
+  <!-- Footer ghi chú phi thương mại -->
+  <footer class="mt-10 border-t border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <p class="text-xs font-medium text-slate-600 dark:text-slate-300">
+        📌 Lưu ý: Trang web này được tạo ra <strong>chỉ dùng cho quá trình học tập cá nhân, hoàn toàn không phục vụ mục đích thương mại</strong>.
+      </p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500">
+        Dữ liệu công thức lưu trữ cục bộ trên thiết bị của bạn.
+      </p>
+    </div>
+  </footer>
+
   <script>
-    const STORAGE_KEY = 'sotay_congthuc_v1';
-    let formulas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const STORAGE_KEY = 'sotay_congthuc_v2';
+    let formulas = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem('sotay_congthuc_v1')) || [];
     let currentFilter = 'All';
 
     const form = document.getElementById('formulaForm');
@@ -184,6 +251,15 @@
     const formTitle = document.getElementById('formTitle');
     const submitBtn = document.getElementById('submitBtn');
     const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+    }
 
     // Theme toggle
     const themeToggle = document.getElementById('themeToggle');
@@ -198,12 +274,17 @@
       themeIcon.textContent = isDark ? '☀️' : '🌙';
     });
 
-    // Save to localStorage
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(formulas));
     }
 
-    // Live Preview
+    function updateStats() {
+      document.getElementById('statTotal').textContent = formulas.length;
+      document.getElementById('statMath').textContent = formulas.filter(f => f.subject === 'Toán').length;
+      document.getElementById('statPhysics').textContent = formulas.filter(f => f.subject === 'Lý').length;
+      document.getElementById('statChem').textContent = formulas.filter(f => f.subject === 'Hóa').length;
+    }
+
     function updatePreview() {
       const val = formulaInput.value.trim();
       if (!val) {
@@ -217,7 +298,6 @@
     }
     formulaInput.addEventListener('input', updatePreview);
 
-    // Quick symbols insert
     document.getElementById('quickSymbols').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-sym]');
       if (!btn) return;
@@ -231,15 +311,14 @@
       updatePreview();
     });
 
-    // Badge color by subject
     function getSubjectStyle(sub) {
       if (sub === 'Toán') return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
       if (sub === 'Lý') return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
       return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
     }
 
-    // Render list
     function render() {
+      updateStats();
       const query = searchInput.value.toLowerCase().trim();
       let filtered = formulas.filter(item => {
         if (currentFilter === 'Pinned' && !item.pinned) return false;
@@ -253,15 +332,14 @@
         );
       });
 
-      // Ghim lên đầu
       filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
       countText.textContent = `Đang hiển thị ${filtered.length} / ${formulas.length} công thức`;
 
       if (filtered.length === 0) {
         formulaList.innerHTML = `
-          <div class="col-span-full bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500 dark:text-slate-400">
-            <p class="text-base font-medium mb-1">Chưa có công thức nào</p>
+          <div class="col-span-full bg-white/80 dark:bg-slate-900/80 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center text-slate-500 dark:text-slate-400">
+            <p class="text-3xl mb-2">📝</p>
+            <p class="text-base font-medium mb-1">Chưa có công thức nào phù hợp</p>
             <p class="text-xs">Hãy tự thêm công thức ở khung bên trái hoặc nhập file JSON.</p>
           </div>
         `;
@@ -269,12 +347,12 @@
       }
 
       formulaList.innerHTML = filtered.map(item => `
-        <article class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border ${item.pinned ? 'border-indigo-400 dark:border-indigo-500' : 'border-slate-200 dark:border-slate-700'} p-4 flex flex-col justify-between gap-3">
+        <article class="card-hover animate-fade bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-2xl shadow-sm hover:shadow-md border ${item.pinned ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-500/20' : 'border-slate-200/80 dark:border-slate-800'} p-4 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-start justify-between gap-2 mb-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${getSubjectStyle(item.subject)}">${item.subject}</span>
-                ${item.tag ? `<span class="px-2 py-0.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">#${item.tag}</span>` : ''}
+                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-lg ${getSubjectStyle(item.subject)}">${item.subject}</span>
+                ${item.tag ? `<span class="px-2 py-0.5 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${escapeHtml(item.tag)}</span>` : ''}
               </div>
               <button onclick="togglePin('${item.id}')" class="text-sm opacity-75 hover:opacity-100 transition" title="${item.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}">
                 ${item.pinned ? '📌' : '📍'}
@@ -283,15 +361,16 @@
 
             <h3 class="font-bold text-base mb-2">${escapeHtml(item.title)}</h3>
 
-            <div class="formula-box p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-center my-2">
+            <div class="formula-box p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800 text-center my-2">
               $$${item.formula}$$
             </div>
 
-            ${item.note ? `<p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line mt-2">${escapeHtml(item.note)}</p>` : ''}
+            ${item.note ? `<p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line mt-2">${escapeHtml(item.note)}</p>` : ''}
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/70">
-            <button onclick="editFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">Sửa</button>
+          <div class="flex items-center justify-end gap-1.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="copyFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 hover:text-emerald-700 dark:hover:text-emerald-300 transition">Sao chép LaTeX</button>
+            <button onclick="editFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">Sửa</button>
             <button onclick="deleteFormula('${item.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300 hover:bg-rose-100 transition">Xóa</button>
           </div>
         </article>
@@ -306,7 +385,6 @@
       return str.replace(/[&<>"']/g, m => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[m]));
     }
 
-    // Add / Update submit
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const id = editIdInput.value;
@@ -321,8 +399,10 @@
       if (id) {
         const idx = formulas.findIndex(f => f.id === id);
         if (idx !== -1) formulas[idx] = { ...formulas[idx], ...data };
+        showToast('Đã cập nhật công thức!');
       } else {
         formulas.unshift({ id: Date.now().toString(), pinned: false, ...data });
+        showToast('Đã thêm công thức mới!');
       }
 
       saveData();
@@ -339,6 +419,14 @@
       updatePreview();
     }
     cancelEditBtn.addEventListener('click', resetForm);
+
+    window.copyFormula = (id) => {
+      const item = formulas.find(f => f.id === id);
+      if (!item) return;
+      navigator.clipboard.writeText(item.formula).then(() => {
+        showToast('Đã sao chép mã LaTeX!');
+      });
+    };
 
     window.editFormula = (id) => {
       const item = formulas.find(f => f.id === id);
@@ -361,6 +449,7 @@
       formulas = formulas.filter(f => f.id !== id);
       saveData();
       render();
+      showToast('Đã xóa công thức.');
     };
 
     window.togglePin = (id) => {
@@ -369,24 +458,23 @@
         item.pinned = !item.pinned;
         saveData();
         render();
+        showToast(item.pinned ? 'Đã ghim công thức!' : 'Đã bỏ ghim.');
       }
     };
 
-    // Filters
     document.getElementById('filterTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-btn');
       if (!btn) return;
       currentFilter = btn.dataset.filter;
       document.querySelectorAll('.filter-btn').forEach(b => {
-        b.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600';
+        b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
       });
-      btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-indigo-600 text-white';
+      btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow-sm';
       render();
     });
 
     searchInput.addEventListener('input', render);
 
-    // Export JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(formulas, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -395,9 +483,9 @@
       a.download = 'so-tay-cong-thuc.json';
       a.click();
       URL.revokeObjectURL(url);
+      showToast('Đã xuất file JSON!');
     });
 
-    // Import JSON
     document.getElementById('importInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -409,16 +497,15 @@
             formulas = imported;
             saveData();
             render();
-            alert('Đã nhập dữ liệu thành công!');
+            showToast('Đã nhập dữ liệu thành công!');
           }
         } catch {
-          alert('File JSON không hợp lệ.');
+          showToast('File JSON không hợp lệ.');
         }
       };
       reader.readAsText(file);
     });
 
-    // Initial render
     render();
   </script>
 </body>
